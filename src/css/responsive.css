@@ -47,6 +47,8 @@ section.padded { padding: var(--space-12) var(--space-4); }
   .form-row { grid-template-columns: 1fr 1fr; }
 
   .hero__title { font-size: var(--text-5xl) !important; }
+  .hero__subtitle { font-size: var(--text-lg) !important; }
+  .section-title { font-size: var(--text-4xl) !important; }
 
   section.padded { padding: var(--space-16) var(--space-8); }
 
@@ -65,6 +67,7 @@ section.padded { padding: var(--space-12) var(--space-4); }
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
 
   .hero__title { font-size: var(--text-6xl) !important; }
+  .hero__subtitle { font-size: var(--text-xl) !important; }
 
   section.padded { padding: var(--space-20) var(--space-8); }
 }

@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { getUserInitials } from '../services/auth.js';
 import { getStorageStats, getLostItems, getFoundItems } from '../services/storage.js';
 import { getAllMatches } from '../services/matching.js';
+import ShowcaseDeck from '../components/ShowcaseDeck.jsx';
 
 export default function LandingPage({
   onNavigate,
@@ -276,6 +277,9 @@ export default function LandingPage({
             </div>
           </div>
         </section>
+
+        {/* ── Fanned 5-Card Interactive Feature Showcase ── */}
+        <ShowcaseDeck onNavigate={onNavigate} />
 
         {/* ── Stats Bar ───────────────────────────────── */}
         <div className="stats-bar" aria-label="Platform statistics">

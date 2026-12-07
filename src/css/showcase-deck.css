@@ -1,0 +1,734 @@
+/* ============================================================
+   TraceIt — Fanned 5-Card Feature Showcase Deck (2026 Polish)
+   showcase-deck.css
+   Seamless #0A0A0C blending, tall 25% vertical fade, dynamic
+   ambient glow, frosted card layers, and multiplayer cursor tags.
+   ============================================================ */
+
+.showcase-deck-section {
+  position: relative;
+  width: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  margin-top: calc(var(--space-6) * -1);
+  overflow: visible;
+  background: transparent;
+  z-index: 2;
+}
+
+[data-theme="dark"] .showcase-deck-section {
+  margin-top: -14px;
+  margin-bottom: 0;
+  padding-top: 12px;
+  padding-bottom: var(--space-4);
+  background: transparent;
+}
+
+/* ── Dynamic Soft Radial Ambient Glow Behind Active Card ── */
+.showcase-ambient-glow {
+  display: none;
+}
+
+[data-theme="dark"] .showcase-ambient-glow {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 580px;
+  height: 360px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  filter: blur(120px);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+}
+
+[data-theme="dark"] .showcase-ambient-glow[data-glow="indigo"] {
+  background: radial-gradient(circle, #8B5CF6 0%, #5B21B6 55%, transparent 100%);
+}
+[data-theme="dark"] .showcase-ambient-glow[data-glow="coral"] {
+  background: radial-gradient(circle, #FB7185 0%, #E11D48 55%, transparent 100%);
+}
+[data-theme="dark"] .showcase-ambient-glow[data-glow="teal"] {
+  background: radial-gradient(circle, #22D3EE 0%, #0891B2 55%, transparent 100%);
+}
+[data-theme="dark"] .showcase-ambient-glow[data-glow="emerald"] {
+  background: radial-gradient(circle, #4ADE80 0%, #16A34A 55%, transparent 100%);
+}
+[data-theme="dark"] .showcase-ambient-glow[data-glow="royal"] {
+  background: radial-gradient(circle, #60A5FA 0%, #2563EB 55%, transparent 100%);
+}
+
+/* ── Multiplayer-Style Floating Cursor Tags ─────────────── */
+.showcase-cursor-tag {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  [data-theme="dark"] .showcase-cursor-tag {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 4px;
+    position: absolute;
+    z-index: 35;
+    pointer-events: none;
+    animation: cursorDrift 6.5s ease-in-out infinite;
+  }
+
+  [data-theme="dark"] .showcase-cursor-tag--left {
+    top: 34px;
+    left: max(32px, calc(50% - 540px));
+    animation-delay: 0s;
+  }
+
+  [data-theme="dark"] .showcase-cursor-tag--right {
+    top: 46px;
+    right: max(32px, calc(50% - 540px));
+    animation-delay: -3.2s;
+  }
+}
+
+.showcase-cursor-pill {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.40);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.showcase-cursor-pill--teal {
+  background: rgba(20, 184, 166, 0.22);
+  color: #5EEAD4;
+  border-color: rgba(45, 212, 191, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.showcase-cursor-pill--coral {
+  background: rgba(244, 63, 94, 0.22);
+  color: #FDA4AF;
+  border-color: rgba(251, 113, 133, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.showcase-cursor-arrow {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  margin-top: -6px;
+}
+
+@keyframes cursorDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(4px, -8px, 0); }
+}
+
+/* ── Stage (Unclipped Fan Container) ──────────────────── */
+.showcase-deck-stage {
+  position: relative;
+  max-width: 1160px;
+  height: 396px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  perspective: 1400px;
+  z-index: 2;
+  animation: deckStageRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes deckStageRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── Individual Fanned Card ────────────────────────────── */
+.showcase-card {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 264px;
+  height: 348px;
+  margin-left: -132px;
+  border-radius: 26px;
+  padding: 20px 18px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 22px 48px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 0s linear 0.08s;
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  will-change: transform, opacity;
+}
+
+.showcase-card__clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+}
+
+.showcase-card__clip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.20) 0%, transparent 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+  z-index: 2;
+}
+
+.showcase-card:hover .showcase-card__clip::before {
+  opacity: 1;
+}
+
+/* Gradients per TraceIt feature module */
+.showcase-card--indigo {
+  background: linear-gradient(165deg, #7C3AED 0%, #5B21B6 55%, #3B0764 100%);
+}
+.showcase-card--coral {
+  background: linear-gradient(165deg, #FB7185 0%, #E11D48 58%, #881337 100%);
+}
+.showcase-card--teal {
+  background: linear-gradient(165deg, #22D3EE 0%, #0891B2 55%, #164E63 100%);
+}
+.showcase-card--emerald {
+  background: linear-gradient(165deg, #4ADE80 0%, #16A34A 58%, #14532D 100%);
+}
+.showcase-card--royal {
+  background: linear-gradient(165deg, #60A5FA 0%, #2563EB 56%, #1E3A8A 100%);
+}
+
+/* ── Symmetrical 5-Slot Arc & Side-Card Hierarchy ──────── */
+.showcase-card[data-slot="0"] {
+  z-index: 30;
+  transform: translate3d(0, -18px, 0) rotate(0deg) scale(1.06);
+  opacity: 1;
+  filter: saturate(1.06) brightness(1.02);
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 0s linear 0s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 28px 68px rgba(0, 0, 0, 0.65);
+}
+
+.showcase-card[data-slot="-1"] {
+  z-index: 20;
+  transform: translate3d(-204px, 14px, 0) rotate(-4deg) scale(0.95);
+  opacity: 1;
+  filter: none;
+}
+
+.showcase-card[data-slot="1"] {
+  z-index: 20;
+  transform: translate3d(204px, 14px, 0) rotate(4deg) scale(0.95);
+  opacity: 1;
+  filter: none;
+}
+
+.showcase-card[data-slot="-2"] {
+  z-index: 10;
+  transform: translate3d(-392px, 44px, 0) rotate(-8deg) scale(0.89);
+  opacity: 1;
+  filter: none;
+}
+
+.showcase-card[data-slot="2"] {
+  z-index: 10;
+  transform: translate3d(392px, 44px, 0) rotate(8deg) scale(0.89);
+  opacity: 1;
+  filter: none;
+}
+
+/* Tactile Hover Pop */
+.showcase-card[data-slot="-1"]:hover {
+  transform: translate3d(-204px, -4px, 0) rotate(-2deg) scale(0.985);
+  opacity: 1;
+  filter: none;
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    box-shadow 0.36s ease;
+}
+
+.showcase-card[data-slot="1"]:hover {
+  transform: translate3d(204px, -4px, 0) rotate(2deg) scale(0.985);
+  opacity: 1;
+  filter: none;
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    box-shadow 0.36s ease;
+}
+
+.showcase-card[data-slot="-2"]:hover {
+  transform: translate3d(-384px, 22px, 0) rotate(-5deg) scale(0.93);
+  opacity: 1;
+  filter: none;
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    box-shadow 0.36s ease;
+}
+
+.showcase-card[data-slot="2"]:hover {
+  transform: translate3d(384px, 22px, 0) rotate(5deg) scale(0.93);
+  opacity: 1;
+  filter: none;
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    box-shadow 0.36s ease;
+}
+
+.showcase-card[data-slot="0"]:hover {
+  transform: translate3d(0, -25px, 0) rotate(0deg) scale(1.075);
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08),
+    box-shadow 0.36s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    0 34px 74px rgba(0, 0, 0, 0.72);
+}
+
+.showcase-card:focus-visible {
+  outline: 2px solid #FACC15;
+  outline-offset: 4px;
+}
+
+/* ── Card Header ───────────────────────────────────────── */
+.showcase-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 4;
+}
+
+.showcase-card__titles {
+  min-width: 0;
+  text-align: left;
+}
+
+.showcase-card__title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin: 0 0 4px;
+}
+
+.showcase-card__subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.84);
+  margin: 0;
+}
+
+/* White CTA Pill + Yellow Diagonal Arrow Badge */
+.showcase-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFFFFF;
+  color: #111111;
+  border: none;
+  border-radius: 9999px;
+  padding: 5px 5px 5px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 4px, 0) scale(0.86);
+  transition:
+    opacity 0.24s ease,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.showcase-card[data-slot="0"] .showcase-card__cta {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.28s ease 0.14s,
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    box-shadow 0.22s ease;
+}
+
+.showcase-card__cta:hover {
+  transform: translate3d(0, -1px, 0) scale(1.06);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.showcase-card__cta-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FACC15;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showcase-card__cta:hover .showcase-card__cta-badge {
+  transform: translate(1px, -1px) scale(1.06);
+}
+
+/* ── Airy Frosted Inner Card Preview ───────────────────── */
+.showcase-card__visual {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: 12px;
+  padding-bottom: 18px;
+}
+
+.showcase-ui-mock {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 28px rgba(0, 0, 0, 0.22);
+  color: #FFFFFF;
+  text-align: left;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background 0.3s ease;
+}
+
+.showcase-card:hover .showcase-ui-mock {
+  transform: translate3d(0, -4px, 0);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.30);
+}
+
+.showcase-ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.showcase-ui-pill--lime {
+  background: rgba(250, 204, 21, 0.22);
+  color: #FDE047;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.showcase-ui-pill--mint {
+  background: rgba(52, 211, 153, 0.22);
+  color: #A7F3D0;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.showcase-ui-pill--coral {
+  background: rgba(251, 113, 133, 0.24);
+  color: #FECDD3;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.showcase-mini-action {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.showcase-mini-action--lost {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(248, 113, 113, 0.40);
+}
+.showcase-mini-action--lost:hover {
+  background: rgba(239, 68, 68, 0.42);
+  transform: translateY(-1px);
+}
+
+.showcase-mini-action--found {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(52, 211, 153, 0.40);
+}
+.showcase-mini-action--found:hover {
+  background: rgba(16, 185, 129, 0.42);
+  transform: translateY(-1px);
+}
+
+/* ── Floating 3D-Style Decorative Accents ──────────────── */
+.showcase-floater {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+  animation:
+    floaterReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both,
+    showcaseFloat 5.5s ease-in-out 0.42s infinite;
+}
+
+.showcase-floater--left {
+  top: -22px;
+  left: -24px;
+}
+
+.showcase-floater--right {
+  top: -24px;
+  right: -24px;
+}
+
+@keyframes floaterReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.75) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes showcaseFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ── Minimal Floating Glassmorphic Carousel Pill ───────── */
+.showcase-deck-controls {
+  position: relative;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 44px auto 0;
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--clr-border);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .showcase-deck-controls {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.showcase-deck-nav-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.showcase-deck-nav-btn:hover {
+  background: rgba(124, 115, 255, 0.12);
+  color: var(--clr-text-primary);
+}
+
+[data-theme="dark"] .showcase-deck-nav-btn {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] .showcase-deck-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+}
+
+.showcase-deck-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.showcase-deck-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--clr-border);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, opacity 0.25s ease;
+}
+
+[data-theme="dark"] .showcase-deck-dot {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="dark"] .showcase-deck-dot:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.showcase-deck-dot.is-active {
+  width: 22px;
+  background: var(--clr-primary);
+}
+
+[data-theme="dark"] .showcase-deck-dot.is-active {
+  background: #FFFFFF;
+}
+
+/* ── Tablet Sizing (768px – 1080px) ────────────────────── */
+@media (max-width: 1080px) and (min-width: 768px) {
+  .showcase-deck-stage {
+    height: 365px;
+  }
+  .showcase-card {
+    width: 230px;
+    height: 320px;
+    margin-left: -115px;
+  }
+  .showcase-card[data-slot="-1"] {
+    transform: translate3d(-168px, 14px, 0) rotate(-4deg) scale(0.94);
+  }
+  .showcase-card[data-slot="1"] {
+    transform: translate3d(168px, 14px, 0) rotate(4deg) scale(0.94);
+  }
+  .showcase-card[data-slot="-2"] {
+    transform: translate3d(-318px, 42px, 0) rotate(-8deg) scale(0.87);
+  }
+  .showcase-card[data-slot="2"] {
+    transform: translate3d(318px, 42px, 0) rotate(8deg) scale(0.87);
+  }
+}
+
+/* ── Mobile Carousel (< 768px) ─────────────────────────── */
+@media (max-width: 767px) {
+  .showcase-deck-section,
+  [data-theme="dark"] .showcase-deck-section {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: var(--space-3) 0 var(--space-4);
+  }
+  .showcase-deck-stage {
+    height: auto;
+    max-width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 16px 20px 14px;
+    scrollbar-width: none;
+    perspective: none;
+  }
+  .showcase-deck-stage::-webkit-scrollbar {
+    display: none;
+  }
+
+  .showcase-card,
+  .showcase-card[data-slot="-2"],
+  .showcase-card[data-slot="-1"],
+  .showcase-card[data-slot="0"],
+  .showcase-card[data-slot="1"],
+  .showcase-card[data-slot="2"] {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin-left: 0;
+    flex: 0 0 264px;
+    width: 264px;
+    height: 338px;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    z-index: 1;
+    scroll-snap-align: center;
+    border-radius: 24px;
+  }
+
+  .showcase-card .showcase-card__cta {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .showcase-card__vignette,
+  .showcase-floater,
+  .showcase-deck-controls,
+  .showcase-cursor-tag,
+  .showcase-ambient-glow {
+    display: none;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .showcase-deck-stage,
+  .showcase-card,
+  .showcase-card__cta,
+  .showcase-ui-mock,
+  .showcase-floater,
+  .showcase-cursor-tag,
+  .showcase-ambient-glow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
