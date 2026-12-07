@@ -13,6 +13,8 @@ import { getUserInitials } from '../services/auth.js';
 import { getStorageStats, getLostItems, getFoundItems } from '../services/storage.js';
 import { getAllMatches } from '../services/matching.js';
 import ShowcaseDeck from '../components/ShowcaseDeck.jsx';
+import DarkHeroBanner from '../components/DarkHeroBanner.jsx';
+import SituationsGrid from '../components/SituationsGrid.jsx';
 
 export default function LandingPage({
   onNavigate,
@@ -222,61 +224,65 @@ export default function LandingPage({
       </header>
 
       <main id="main-content">
-        {/* ── Hero ───────────────────────────────────────── */}
-        <section className="hero" id="hero" aria-label="Hero section">
-          <div className="hero-bg-blob hero-bg-blob--1" aria-hidden="true" />
-          <div className="hero-bg-blob hero-bg-blob--2" aria-hidden="true" />
+        {/* ── Hero (Dark Mode Framed Banner vs Light Mode Original Hero) ── */}
+        {theme === 'dark' ? (
+          <DarkHeroBanner onNavigate={onNavigate} />
+        ) : (
+          <section className="hero" id="hero" aria-label="Hero section">
+            <div className="hero-bg-blob hero-bg-blob--1" aria-hidden="true" />
+            <div className="hero-bg-blob hero-bg-blob--2" aria-hidden="true" />
 
-          <div className="hero__inner">
-            <div className="hero__content animate-slide-up">
-              <div className="hero__badge">
-                <span>✨</span> Smart Lost &amp; Found for Campuses
-              </div>
-              <h1 className="hero__title">
-                Lost Something?<br />
-                <span className="gradient-text">TraceIt Finds It.</span>
-              </h1>
-              <p className="hero__subtitle">
-                A centralized platform where students report lost and found items.
-                Our smart matching engine connects owners with finders — automatically.
-              </p>
-              <div className="hero__cta">
-                <button
-                  className="btn btn--primary btn--lg"
-                  onClick={() => onNavigate('report-lost')}
-                >
-                  Report Lost Item
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ marginLeft: '8px' }}>
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </button>
-                <button
-                  className="btn btn--ghost btn--lg"
-                  onClick={() => onNavigate('browse')}
-                >
-                  Browse Items
-                </button>
-              </div>
+            <div className="hero__inner">
+              <div className="hero__content animate-slide-up">
+                <div className="hero__badge">
+                  <span>✨</span> Smart Lost &amp; Found for Campuses
+                </div>
+                <h1 className="hero__title">
+                  Lost Something?<br />
+                  <span className="gradient-text">TraceIt Finds It.</span>
+                </h1>
+                <p className="hero__subtitle">
+                  A centralized platform where students report lost and found items.
+                  Our smart matching engine connects owners with finders — automatically.
+                </p>
+                <div className="hero__cta">
+                  <button
+                    className="btn btn--primary btn--lg"
+                    onClick={() => onNavigate('report-lost')}
+                  >
+                    Report Lost Item
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ marginLeft: '8px' }}>
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                  <button
+                    className="btn btn--ghost btn--lg"
+                    onClick={() => onNavigate('browse')}
+                  >
+                    Browse Items
+                  </button>
+                </div>
 
-              <p className="hero__stats-label">Live Campus Stats</p>
-              <div className="hero__stats">
-                <div>
-                  <div className="hero__stat-num" id="hero-stat-lost">{stats.lostCount}</div>
-                  <div className="hero__stat-label">Items Reported Lost</div>
-                </div>
-                <div>
-                  <div className="hero__stat-num" id="hero-stat-found">{stats.foundCount}</div>
-                  <div className="hero__stat-label">Items Found</div>
-                </div>
-                <div>
-                  <div className="hero__stat-num" id="hero-stat-match">{stats.matchesCount}</div>
-                  <div className="hero__stat-label">Smart Matches</div>
+                <p className="hero__stats-label">Live Campus Stats</p>
+                <div className="hero__stats">
+                  <div>
+                    <div className="hero__stat-num" id="hero-stat-lost">{stats.lostCount}</div>
+                    <div className="hero__stat-label">Items Reported Lost</div>
+                  </div>
+                  <div>
+                    <div className="hero__stat-num" id="hero-stat-found">{stats.foundCount}</div>
+                    <div className="hero__stat-label">Items Found</div>
+                  </div>
+                  <div>
+                    <div className="hero__stat-num" id="hero-stat-match">{stats.matchesCount}</div>
+                    <div className="hero__stat-label">Smart Matches</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ── Fanned 5-Card Interactive Feature Showcase ── */}
         <ShowcaseDeck onNavigate={onNavigate} />
@@ -429,64 +435,8 @@ export default function LandingPage({
           </div>
         </section>
 
-        {/* ── Testimonials ────────────────────────────── */}
-        <section id="testimonials" className="padded" aria-labelledby="testimonials-title">
-          <div style={{ maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: '0 var(--space-8)' }}>
-            <header className="section-header">
-              <p className="section-label">💬 Testimonials</p>
-              <h2 className="section-title" id="testimonials-title">
-                What <span className="gradient-text">Students</span> Say
-              </h2>
-              <p className="section-subtitle">
-                Real stories from real people who recovered their belongings with TraceIt.
-              </p>
-            </header>
-
-            <div className="testimonials-grid">
-              <article className="testimonial-card reveal visible">
-                <div className="testimonial-card__stars" aria-label="5 stars">★★★★★</div>
-                <p className="testimonial-card__text">
-                  "I lost my ID card before an exam. Someone found it and posted on TraceIt. I got it back within 2 hours. This platform is incredible!"
-                </p>
-                <div className="testimonial-card__author">
-                  <div className="testimonial-card__avatar" aria-hidden="true">P</div>
-                  <div>
-                    <p className="testimonial-card__name">Priya Sharma</p>
-                    <p className="testimonial-card__role">Computer Science, 3rd Year</p>
-                  </div>
-                </div>
-              </article>
-
-              <article className="testimonial-card reveal visible delay-1">
-                <div className="testimonial-card__stars" aria-label="5 stars">★★★★★</div>
-                <p className="testimonial-card__text">
-                  "The smart matching feature is wild. I posted that I found a wallet, and it instantly suggested the matching lost report. 87% score — spot on!"
-                </p>
-                <div className="testimonial-card__author">
-                  <div className="testimonial-card__avatar" aria-hidden="true">R</div>
-                  <div>
-                    <p className="testimonial-card__name">Rahul Verma</p>
-                    <p className="testimonial-card__role">Electronics Engineering, 2nd Year</p>
-                  </div>
-                </div>
-              </article>
-
-              <article className="testimonial-card reveal visible delay-2">
-                <div className="testimonial-card__stars" aria-label="4 stars">★★★★★</div>
-                <p className="testimonial-card__text">
-                  "My AirPods were lost in the cafeteria. A classmate found them and TraceIt connected us automatically. Zero effort on my end. Brilliant!"
-                </p>
-                <div className="testimonial-card__author">
-                  <div className="testimonial-card__avatar" aria-hidden="true">A</div>
-                  <div>
-                    <p className="testimonial-card__name">Anika Patel</p>
-                    <p className="testimonial-card__role">Business Administration, 4th Year</p>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+        {/* ── Testimonials (2026 Asymmetric Grid for Light & Dark Modes) ── */}
+        <SituationsGrid onNavigate={onNavigate} />
 
         {/* ── FAQ ─────────────────────────────────────── */}
         <section id="faq" className="padded" style={{ background: 'var(--clr-surface)' }} aria-labelledby="faq-title">

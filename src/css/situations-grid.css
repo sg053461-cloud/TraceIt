@@ -1,0 +1,449 @@
+/* ============================================================
+   TraceIt — Testimonials / Reviews Asymmetric Grid (Light & Dark)
+   situations-grid.css
+   Pixel-aligned 2-column asymmetric layout for Light & Dark modes,
+   harmonized with TraceIt's Outfit + Plus Jakarta Sans +
+   Instrument Serif typography system.
+   ============================================================ */
+
+.testimonials-showcase {
+  position: relative;
+  width: 100%;
+  background: var(--clr-bg);
+  padding: var(--space-20) var(--space-6);
+  overflow: hidden;
+  z-index: 2;
+}
+
+[data-theme="dark"] .testimonials-showcase {
+  background: #0A0A0C;
+}
+
+[data-theme="dark"] .testimonials-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+.situations-container {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+/* ── Section Header (Matches TraceIt Typography) ───────── */
+.situations-header {
+  text-align: center;
+  margin-bottom: var(--space-12);
+}
+
+.situations-header .section-subtitle {
+  margin: 0 auto;
+}
+
+/* ── Two-Column Asymmetric Grid ────────────────────────── */
+.situations-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 960px) {
+  .situations-grid {
+    grid-template-columns: 0.92fr 1.28fr;
+    align-items: stretch;
+  }
+}
+
+.situations-subgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  height: 100%;
+}
+
+@media (min-width: 600px) {
+  .situations-subgrid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+  }
+}
+
+/* ── Left Wide Anchor Card ─────────────────────────────── */
+.situations-lead-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(var(--clr-primary-rgb), 0.10) 0%, transparent 56%),
+    var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+@media (min-width: 960px) {
+  .situations-lead-card {
+    padding: var(--space-8);
+    min-height: 496px;
+  }
+}
+
+.situations-lead-card:hover {
+  border-color: rgba(var(--clr-primary-rgb), 0.30);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-3px);
+}
+
+.situations-lead-card:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .situations-lead-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(228, 242, 73, 0.08) 0%, rgba(124, 115, 255, 0.07) 40%, transparent 70%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 44px rgba(0, 0, 0, 0.40);
+}
+
+[data-theme="dark"] .situations-lead-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(228, 242, 73, 0.11) 0%, rgba(124, 115, 255, 0.09) 40%, transparent 70%),
+    rgba(255, 255, 255, 0.055);
+}
+
+.situations-lead-card__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.situations-lead-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-primary);
+  background: rgba(var(--clr-primary-rgb), 0.10);
+  border: 1px solid rgba(var(--clr-primary-rgb), 0.18);
+}
+
+[data-theme="dark"] .situations-lead-card__badge {
+  color: #E4F249;
+  background: rgba(228, 242, 73, 0.09);
+  border-color: rgba(228, 242, 73, 0.24);
+}
+
+.situations-lead-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding-top: var(--space-2);
+}
+
+.situations-lead-metric__num {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--clr-text-primary);
+  line-height: 1.1;
+}
+
+.situations-lead-metric__lbl {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--clr-text-tertiary);
+  margin-top: 2px;
+}
+
+/* Subtle decorative watermark in calm center space */
+.situations-lead-watermark {
+  position: absolute;
+  right: -12px;
+  top: 46%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.45;
+  z-index: 1;
+  color: var(--clr-border);
+}
+
+[data-theme="dark"] .situations-lead-watermark {
+  opacity: 0.18;
+  color: #FFFFFF;
+}
+
+.situations-lead-card__footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--clr-border-light);
+}
+
+[data-theme="dark"] .situations-lead-card__footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.situations-lead-card__text {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.6rem);
+  font-weight: var(--fw-bold);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--clr-text-primary);
+  max-width: 310px;
+  margin: 0;
+}
+
+.situations-lead-card__sub {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--clr-text-secondary);
+  margin: 6px 0 0;
+}
+
+.situations-lead-card__arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--clr-primary);
+  background: rgba(var(--clr-primary-rgb), 0.10);
+  transition: transform 0.25s var(--ease-out), background 0.25s ease, color 0.25s ease;
+}
+
+.situations-lead-card:hover .situations-lead-card__arrow {
+  transform: translateX(4px);
+  background: var(--clr-primary);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .situations-lead-card__arrow {
+  color: #0A0A0C;
+  background: #FFFFFF;
+}
+
+[data-theme="dark"] .situations-lead-card:hover .situations-lead-card__arrow {
+  background: #E4F249;
+  color: #0A0A0C;
+}
+
+/* ── Right 2x2 Student Review Cards ────────────────────── */
+.situations-mini-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  min-height: 240px;
+  padding: 20px 20px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.situations-mini-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+  border-color: rgba(var(--clr-primary-rgb), 0.26);
+}
+
+[data-theme="dark"] .situations-mini-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .situations-mini-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+[data-theme="dark"] .situations-mini-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cg)'/%3E%3C/svg%3E");
+}
+
+.situations-mini-card__top {
+  position: relative;
+  z-index: 2;
+}
+
+.situations-mini-card__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.situations-mini-card__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  color: var(--clr-primary);
+  background: rgba(var(--clr-primary-rgb), 0.10);
+}
+
+[data-theme="dark"] .situations-mini-card__tag {
+  color: #E4F249;
+  background: rgba(228, 242, 73, 0.10);
+  border: 1px solid rgba(228, 242, 73, 0.20);
+}
+
+.situations-mini-card__stars {
+  font-size: 12px;
+  color: #F59E0B;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.situations-mini-card__quote {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-regular);
+  line-height: 1.52;
+  color: var(--clr-text-secondary);
+  margin: 0 0 12px;
+}
+
+[data-theme="dark"] .situations-mini-card__quote {
+  color: #D4D4D8;
+}
+
+.situations-mini-card__author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.situations-mini-card__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--gradient-brand);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .situations-mini-card__avatar {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.situations-mini-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text-primary);
+  line-height: 1.25;
+}
+
+.situations-mini-card__role {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--clr-text-tertiary);
+  line-height: 1.25;
+}
+
+/* ── Theme-Aware Sketch Illustrations ──────────────────── */
+.situations-mini-card__art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-top: 8px;
+  pointer-events: none;
+  --art-surface: #F1F5F9;
+  --art-surface-deep: #E2E8F0;
+  --art-stroke: #475569;
+  --art-muted: #94A3B8;
+  --art-accent: #6C63FF;
+  --art-ok: #10B981;
+}
+
+[data-theme="dark"] .situations-mini-card__art {
+  --art-surface: #18181F;
+  --art-surface-deep: #111116;
+  --art-stroke: #D4D4D8;
+  --art-muted: #71717A;
+  --art-accent: #E4F249;
+  --art-ok: #6EE7B7;
+}
+
+.situations-mini-card__art--full {
+  justify-content: stretch;
+  margin-left: -20px;
+  margin-right: -20px;
+}
+
+.situations-mini-card__art svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.situations-mini-card__art--full svg {
+  width: 100%;
+  height: auto;
+}

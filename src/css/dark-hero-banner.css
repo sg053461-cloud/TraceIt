@@ -1,0 +1,294 @@
+/* ============================================================
+   TraceIt — Dark Mode Open Full-Bleed Landing Hero
+   dark-hero-banner.css
+   Unboxed #0A0A0C landing hero using TraceIt's exact copy and
+   editorial Outfit + Instrument Serif typography alongside the
+   monochrome halftone handshake artwork blended cleanly to black.
+   ============================================================ */
+
+.dark-hero-banner {
+  width: 100%;
+  background: #0A0A0C;
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--navbar-height) + 18px);
+  padding-bottom: 12px;
+  z-index: 1;
+}
+
+.dark-hero-banner__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+  min-height: 450px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+/* Exact Handshake Image Layer (Pure Monochrome Blend to #0A0A0C) */
+.dark-hero-banner__media {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  bottom: -12px;
+  width: 62%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dark-hero-banner__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  mix-blend-mode: lighten;
+  filter: grayscale(1) contrast(1.06);
+  opacity: 0.90;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 34%, #000000 60%, rgba(0, 0, 0, 0.85) 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000000 14%, #000000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 34%, #000000 60%, rgba(0, 0, 0, 0.85) 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000000 14%, #000000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Pure #0A0A0C Edge-Fade Scrim (zero brownish tint) */
+.dark-hero-banner__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #0A0A0C 0%,
+      rgba(10, 10, 12, 0.94) 36%,
+      rgba(10, 10, 12, 0.42) 58%,
+      transparent 82%
+    ),
+    linear-gradient(
+      to top,
+      #0A0A0C 0%,
+      rgba(10, 10, 12, 0.45) 14%,
+      transparent 30%
+    );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ── Left Typography & CTA Column (Earlier Editorial Style) ─ */
+.dark-hero-banner__content {
+  position: relative;
+  z-index: 10;
+  max-width: 600px;
+  padding: 36px 0 44px;
+}
+
+.dark-hero-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 6px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--fw-semibold);
+  color: #D4D4D8;
+  letter-spacing: 0.03em;
+}
+
+.dark-hero-banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  line-height: 1.06;
+  margin: 18px 0 0;
+}
+
+.dark-hero-banner__title .gradient-text {
+  font-family: var(--font-serif-editorial);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.14em;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, #FFFFFF 0%, #F4F4F5 45%, #E4F249 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding-right: 0.08em;
+}
+
+.dark-hero-banner__subtitle {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  font-weight: 400;
+  color: #A1A1AA;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  max-width: 540px;
+  margin: 18px 0 0;
+}
+
+.dark-hero-banner__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.dark-hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  color: #0A0A0C;
+  border: none;
+  border-radius: 9999px;
+  padding: 9px 10px 9px 24px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.12);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.2s ease;
+}
+
+.dark-hero-cta-primary:hover {
+  background: #F4F4F5;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(228, 242, 73, 0.22);
+}
+
+.dark-hero-cta-primary__badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #E4F249;
+  color: #0A0A0C;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark-hero-cta-primary:hover .dark-hero-cta-primary__badge {
+  transform: translate(1px, -1px);
+}
+
+.dark-hero-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #16161B;
+  color: #F4F4F5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  padding: 12px 26px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.dark-hero-cta-secondary:hover {
+  background: #1E1E26;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* ── Floating Cursor-Tag Micro-Pills ───────────────────── */
+.dark-hero-tag {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .dark-hero-tag {
+    position: absolute;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 10, 12, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 4px 10px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #E4E4E7;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
+    animation: darkHeroTagFloat 6s ease-in-out infinite;
+  }
+
+  .dark-hero-tag--secured {
+    left: 50%;
+    bottom: 42px;
+    animation-delay: 0s;
+  }
+
+  .dark-hero-tag--matched {
+    right: 36px;
+    top: 32px;
+    animation-delay: -2.8s;
+  }
+}
+
+.dark-hero-tag__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #22C55E;
+}
+
+.dark-hero-tag__dot--lime {
+  background: #E4F249;
+}
+
+@keyframes darkHeroTagFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+/* ── Mobile Refinement ─────────────────────────────────── */
+@media (max-width: 767px) {
+  .dark-hero-banner {
+    padding-top: calc(var(--navbar-height) + 12px);
+    padding-bottom: 8px;
+  }
+  .dark-hero-banner__inner {
+    padding: 0 var(--space-5);
+    min-height: 360px;
+  }
+  .dark-hero-banner__media {
+    width: 100%;
+    opacity: 0.45;
+  }
+  .dark-hero-banner__img {
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.12) 0%, #000000 72%);
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.12) 0%, #000000 72%);
+  }
+  .dark-hero-banner__content {
+    padding: 36px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark-hero-tag,
+  .dark-hero-cta-primary,
+  .dark-hero-cta-secondary {
+    animation: none !important;
+    transition: none !important;
+  }
+}
