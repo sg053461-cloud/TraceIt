@@ -136,7 +136,7 @@ export default function Sidebar({
             <span>Report Found</span>
           </a>
 
-          <div className="sidebar__section-label">Account</div>
+          <div className="sidebar__section-label">Insights</div>
 
           <a
             href="#/analytics"

@@ -502,6 +502,7 @@ export default function ShowcaseDeck({ onNavigate }) {
 
   return (
     <section
+      id="features"
       className="showcase-deck-section"
       aria-label="TraceIt core features showcase"
     >

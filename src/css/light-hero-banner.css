@@ -1,0 +1,385 @@
+/* ============================================================
+   TraceIt — Light Mode Open Full-Bleed Landing Hero
+   light-hero-banner.css
+   Symmetrical counterpart to dark-hero-banner.css:
+   Unboxed var(--clr-bg) light landing hero with TraceIt's copy,
+   Outfit + Instrument Serif typography, monochrome crimson-rimmed
+   hand on the right, subtle 16-reed vertical fluted glass across
+   the fingertips, and seamless blend into ShowcaseDeck below.
+   ============================================================ */
+
+.light-hero-banner {
+  width: 100%;
+  background: var(--clr-bg);
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--navbar-height) + 18px);
+  padding-bottom: 12px;
+  z-index: 1;
+}
+
+/* Subtle 2.5% Studio Paper Grain */
+.light-hero-banner__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  z-index: 1;
+}
+
+.light-hero-banner__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+  min-height: 450px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Right Hand Artwork Layer + 16-Reed Fluted Glass ───── */
+.light-hero-banner__media {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  bottom: -12px;
+  width: 62%;
+  pointer-events: none;
+  z-index: 2;
+  container-type: inline-size;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 24%, #000000 54%, rgba(0, 0, 0, 0.90) 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000000 12%, #000000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 24%, #000000 54%, rgba(0, 0, 0, 0.90) 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000000 12%, #000000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.light-hero-banner__bloom {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 42% 48% at 38% 54%,
+    rgba(225, 29, 72, 0.14) 0%,
+    rgba(255, 30, 66, 0.05) 50%,
+    transparent 78%
+  );
+  z-index: 1;
+}
+
+.light-hero-banner__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% 58%;
+  transform: scale(1.04);
+  mix-blend-mode: multiply;
+  filter: contrast(1.10) saturate(1.16);
+  user-select: none;
+}
+
+/* Sharp Un-distorted Palm & Wrist (Right Half of Media) */
+.light-hero-banner__hand-sharp {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(0 0 0 52%);
+}
+
+/* Fluted Vertical Reeds Overlapping Inner Fingers (Left 52% of Media) */
+.light-hero-banner__flutes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 52cqw;
+  display: flex;
+  z-index: 3;
+}
+
+.light-hero-banner__flute {
+  position: relative;
+  flex: 1 1 0%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.light-hero-banner__flute-refract {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--flute-i, 0) * (-52cqw / 16));
+  width: 100cqw;
+  transform: translateX(calc(-7px - var(--flute-shift, 0px)));
+}
+
+.light-hero-banner__flute-img {
+  filter: blur(3.4px) contrast(1.14) saturate(1.20);
+}
+
+.light-hero-banner__flute-sheen {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.60) 0%,
+    rgba(255, 255, 255, 0.06) 46%,
+    rgba(17, 17, 20, 0.08) 100%
+  );
+  border-right: 1px solid rgba(17, 17, 20, 0.055);
+}
+
+/* Pure --clr-bg Edge-Fade Scrim Behind Left Copy */
+.light-hero-banner__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--clr-bg) 0%,
+      rgba(244, 245, 250, 0.94) 34%,
+      rgba(244, 245, 250, 0.36) 52%,
+      transparent 74%
+    ),
+    linear-gradient(
+      to top,
+      var(--clr-bg) 0%,
+      rgba(244, 245, 250, 0.48) 14%,
+      transparent 30%
+    );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ── Left Typography & CTA Column (Mirrors Dark Mode) ───── */
+.light-hero-banner__content {
+  position: relative;
+  z-index: 10;
+  max-width: 600px;
+  padding: 36px 0 44px;
+}
+
+.light-hero-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(17, 17, 20, 0.12);
+  border-radius: 9999px;
+  padding: 6px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--fw-semibold);
+  color: #3F3F46;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(17, 17, 20, 0.04);
+}
+
+.light-hero-banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.035em;
+  color: #111114;
+  line-height: 1.06;
+  margin: 18px 0 0;
+}
+
+.light-hero-banner__title .gradient-text {
+  font-family: var(--font-serif-editorial);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.14em;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, #111114 0%, #3F3F46 42%, #E11D48 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding-right: 0.08em;
+}
+
+.light-hero-banner__subtitle {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  font-weight: 400;
+  color: #52525B;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  max-width: 540px;
+  margin: 18px 0 0;
+}
+
+.light-hero-banner__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.light-hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #111114;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  padding: 9px 10px 9px 24px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(17, 17, 20, 0.14);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.2s ease;
+}
+
+.light-hero-cta-primary:hover {
+  background: #27272A;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(225, 29, 72, 0.18);
+}
+
+.light-hero-cta-primary__badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #E11D48;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.light-hero-cta-primary:hover .light-hero-cta-primary__badge {
+  transform: translate(1px, -1px);
+}
+
+.light-hero-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  color: #111114;
+  border: 1px solid rgba(17, 17, 20, 0.14);
+  border-radius: 9999px;
+  padding: 12px 26px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(17, 17, 20, 0.04);
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.light-hero-cta-secondary:hover {
+  background: #FAFAFC;
+  border-color: rgba(17, 17, 20, 0.32);
+  transform: translateY(-2px);
+}
+
+/* ── Floating Cursor-Tag Micro-Pills ───────────────────── */
+.light-hero-tag {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .light-hero-tag {
+    position: absolute;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(17, 17, 20, 0.12);
+    border-radius: 9999px;
+    padding: 4px 10px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #18181B;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(17, 17, 20, 0.08);
+    animation: lightHeroTagFloat 6s ease-in-out infinite;
+  }
+
+  .light-hero-tag--secured {
+    left: 50%;
+    bottom: 42px;
+    animation-delay: 0s;
+  }
+
+  .light-hero-tag--matched {
+    right: 36px;
+    top: 32px;
+    animation-delay: -2.8s;
+  }
+}
+
+.light-hero-tag__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #16A34A;
+}
+
+.light-hero-tag__dot--crimson {
+  background: #E11D48;
+}
+
+@keyframes lightHeroTagFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+/* ── Mobile Refinement (< 768px) ───────────────────────── */
+@media (max-width: 767px) {
+  .light-hero-banner {
+    padding-top: calc(var(--navbar-height) + 12px);
+    padding-bottom: 8px;
+  }
+
+  .light-hero-banner__inner {
+    padding: 0 var(--space-5);
+    min-height: 360px;
+  }
+
+  .light-hero-banner__media {
+    width: 100%;
+    opacity: 0.42;
+  }
+
+  .light-hero-banner__scrim {
+    background: linear-gradient(
+      90deg,
+      var(--clr-bg) 0%,
+      rgba(244, 245, 250, 0.90) 48%,
+      rgba(244, 245, 250, 0.35) 100%
+    );
+  }
+
+  .light-hero-banner__content {
+    padding: 36px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-hero-tag,
+  .light-hero-cta-primary,
+  .light-hero-cta-secondary {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -10,6 +10,7 @@
   width: 100%;
   padding: var(--space-3) var(--space-4) var(--space-4);
   margin-top: calc(var(--space-6) * -1);
+  scroll-margin-top: calc(var(--navbar-height) + 20px);
   overflow: visible;
   background: transparent;
   z-index: 2;
@@ -318,6 +319,33 @@
 
 .showcase-card:focus-visible {
   outline: 2px solid #FACC15;
+  outline-offset: 4px;
+}
+
+/* Light Mode Crisp Studio Elevation (Preserves Dark Mode Shadows Intact) */
+:root:not([data-theme="dark"]) .showcase-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 14px 32px -8px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+:root:not([data-theme="dark"]) .showcase-card[data-slot="0"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 24px 50px -12px rgba(15, 23, 42, 0.24),
+    0 8px 18px rgba(15, 23, 42, 0.10);
+}
+
+:root:not([data-theme="dark"]) .showcase-card[data-slot="0"]:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.54),
+    0 30px 60px -12px rgba(15, 23, 42, 0.28),
+    0 10px 22px rgba(15, 23, 42, 0.12);
+}
+
+:root:not([data-theme="dark"]) .showcase-card:focus-visible {
+  outline: 2px solid var(--clr-primary);
   outline-offset: 4px;
 }
 

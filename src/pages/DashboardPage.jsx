@@ -2,15 +2,17 @@
  * TraceIt — Dashboard Page Component
  * DashboardPage.jsx
  *
- * Reproduces the dashboard layout and features from dashboard.html:
- * live metric stat cards, Quick Actions shortcuts, real-time activity feed,
- * daily inspirational quote with API integration, and recent items preview.
+ * Balanced 2-column SaaS workspace featuring actionable KPI metrics,
+ * live filterable report feed with counts, campus hotspots breakdown,
+ * quick actions with clear sublabels, top smart matches preview,
+ * and daily campus inspiration.
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { getStorageStats, getRecentItems, getAllItems } from '../services/storage.js';
+import { getStorageStats, getAllItems } from '../services/storage.js';
+import { getAllMatches, matchLabel } from '../services/matching.js';
 import { fetchQuote } from '../services/api.js';
-import { getCategoryEmoji, formatDate, truncate } from '../services/utils.js';
+import { getCategoryEmoji, getCategoryLabel, formatDate, truncate } from '../services/utils.js';
 
 export default function DashboardPage({
   onNavigate,
@@ -18,26 +20,79 @@ export default function DashboardPage({
   itemsVersion,
   matchesCount = 0,
 }) {
-  const [stats, setStats] = useState({ total: 0, lostCount: 0, foundCount: 0, resolved: 0 });
-  const [recentItems, setRecentItems] = useState([]);
+  const [feedFilter, setFeedFilter] = useState('all');
   const [quote, setQuote] = useState(null);
   const [loadingQuote, setLoadingQuote] = useState(true);
 
-  // Load statistics and recent items
-  useEffect(() => {
-    setStats(getStorageStats());
-    setRecentItems(getRecentItems(6));
+  const stats = useMemo(() => {
+    void itemsVersion;
+    return getStorageStats();
   }, [itemsVersion]);
 
-  // Active high-urgency items count
-  const urgentCount = useMemo(() => {
-    return getAllItems().filter((i) => i.isUrgent && i.status !== 'resolved').length;
+  const allItems = useMemo(() => {
+    void itemsVersion;
+    return getAllItems().sort(
+      (a, b) => new Date(b.createdAt || b.dateLost || b.dateFound) - new Date(a.createdAt || a.dateLost || a.dateFound)
+    );
   }, [itemsVersion]);
 
-  // Fetch inspirational quote from Quotable API
+  const urgentCount = useMemo(
+    () => allItems.filter((item) => item.isUrgent && item.status !== 'resolved').length,
+    [allItems]
+  );
+
+  const recoveryRate = useMemo(() => {
+    if (!stats.total) return 0;
+    return Math.round((stats.resolved / stats.total) * 100);
+  }, [stats.resolved, stats.total]);
+
+  const filteredAllCount = useMemo(() => ({
+    all: allItems.length,
+    lost: allItems.filter((item) => item.type === 'lost').length,
+    found: allItems.filter((item) => item.type === 'found').length,
+    urgent: urgentCount,
+  }), [allItems, urgentCount]);
+
+  const filteredFeed = useMemo(() => {
+    let list = allItems;
+    if (feedFilter === 'lost') {
+      list = allItems.filter((item) => item.type === 'lost');
+    } else if (feedFilter === 'found') {
+      list = allItems.filter((item) => item.type === 'found');
+    } else if (feedFilter === 'urgent') {
+      list = allItems.filter((item) => item.isUrgent && item.status !== 'resolved');
+    }
+    return list.slice(0, 7);
+  }, [allItems, feedFilter]);
+
+  const topMatches = useMemo(() => {
+    const lost = allItems.filter((item) => item.type === 'lost' && item.status !== 'resolved');
+    const found = allItems.filter((item) => item.type === 'found' && item.status !== 'resolved');
+    return getAllMatches(lost, found, 20).slice(0, 3);
+  }, [allItems]);
+
+  const campusHotspots = useMemo(() => {
+    const counts = new Map();
+    for (const item of allItems) {
+      const rawLoc = (item.locationLost || item.locationFound || '').trim();
+      if (!rawLoc) continue;
+      const normalized = rawLoc.split(',')[0].trim();
+      if (!normalized) continue;
+      counts.set(normalized, (counts.get(normalized) || 0) + 1);
+    }
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4);
+    const maxCount = sorted[0]?.[1] || 1;
+    return sorted.map(([name, count]) => ({
+      name,
+      count,
+      widthPct: Math.round((count / maxCount) * 100),
+    }));
+  }, [allItems]);
+
   useEffect(() => {
     let isMounted = true;
-    setLoadingQuote(true);
 
     fetchQuote()
       .then((data) => {
@@ -61,22 +116,31 @@ export default function DashboardPage({
     };
   }, []);
 
+  const feedTabs = [
+    { id: 'all', label: 'All', count: filteredAllCount.all },
+    { id: 'lost', label: 'Lost', count: filteredAllCount.lost },
+    { id: 'found', label: 'Found', count: filteredAllCount.found },
+    { id: 'urgent', label: 'Urgent', count: filteredAllCount.urgent },
+  ];
+
   return (
     <div className="page-container">
       {/* Page Header */}
       <header className="page-header flex-between flex-wrap gap-4">
         <div>
           <h1>Dashboard</h1>
-          <p>Welcome back. Here's what's happening on campus today.</p>
+          <p>Live overview of campus lost reports, found items, and verified recoveries.</p>
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
             className="btn btn--secondary btn--sm"
             onClick={() => onNavigate('report-lost')}
           >
             + Report Lost
           </button>
           <button
+            type="button"
             className="btn btn--primary btn--sm"
             onClick={() => onNavigate('report-found')}
           >
@@ -85,343 +149,412 @@ export default function DashboardPage({
         </div>
       </header>
 
-      {/* High-Priority Active Alert Banner on Dashboard */}
+      {/* High-Priority Active Alert Banner */}
       {urgentCount > 0 && (
-        <div
-          className="card mb-6"
-          style={{
-            background: 'linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.04))',
-            border: '1.5px solid rgba(239,68,68,0.3)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '14px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-          role="alert"
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '24px' }}>🚨</span>
+        <div className="alert-banner" role="alert">
+          <div className="alert-banner__left">
+            <span className="alert-banner__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
             <div>
-              <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--clr-danger)', display: 'block' }}>
-                {urgentCount} High-Urgency Item{urgentCount > 1 ? 's' : ''} Need Immediate Attention!
+              <strong className="alert-banner__title">
+                {urgentCount} urgent report{urgentCount > 1 ? 's' : ''} require immediate review
               </strong>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--clr-text-secondary)' }}>
-                Critical possessions (student IDs, hall tickets, keys, meds) are currently open. Please check if you found them.
+              <span className="alert-banner__desc">
+                Time-sensitive items such as student IDs, keys, or medication are open on campus.
               </span>
             </div>
           </div>
           <button
+            type="button"
             className="btn btn--danger btn--sm"
             onClick={() => onNavigate('browse')}
           >
-            Review Urgent Items →
+            Review Urgent
           </button>
         </div>
       )}
 
-      {/* Stats Cards */}
-      <section aria-labelledby="stats-heading" className="mb-8">
-        <h2 id="stats-heading" className="sr-only">Statistics</h2>
-        <div className="stats-grid">
-          {/* Lost Items */}
-          <div className="stat-card" style={{ '--card-accent': 'linear-gradient(90deg,#EF4444,#F87171)' }}>
-            <div className="stat-card__icon" style={{ background: 'var(--clr-danger-bg)', color: 'var(--clr-danger)' }} aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      {/* KPI Metrics */}
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" className="sr-only">Key Statistics</h2>
+        <div className="kpi-grid">
+          <button
+            type="button"
+            className="kpi-card kpi-card--link"
+            onClick={() => onNavigate('browse')}
+            aria-label={`Lost reports: ${stats.lostCount}. Open Browse Items`}
+          >
+            <div>
+              <div className="kpi-card__label">Lost Reports</div>
+              <div className="kpi-card__value" id="stat-lost">{stats.lostCount}</div>
+              <div className="kpi-card__sub">
+                {urgentCount > 0 ? `${urgentCount} marked urgent` : 'Open missing reports'}
+              </div>
+            </div>
+            <span className="kpi-card__icon kpi-card__icon--danger" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
-            </div>
-            <div className="stat-card__body">
-              <div className="stat-card__value" id="stat-lost" aria-label="Lost items count">
-                {stats.lostCount}
-              </div>
-              <div className="stat-card__label">Lost Items Reported</div>
-              <div className="stat-card__trend up">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-                Active reports
-              </div>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          {/* Found Items */}
-          <div className="stat-card" style={{ '--card-accent': 'linear-gradient(90deg,#10B981,#34D399)' }}>
-            <div className="stat-card__icon" style={{ background: 'var(--clr-success-bg)', color: 'var(--clr-success)' }} aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <button
+            type="button"
+            className="kpi-card kpi-card--link"
+            onClick={() => onNavigate('browse')}
+            aria-label={`Found reports: ${stats.foundCount}. Open Browse Items`}
+          >
+            <div>
+              <div className="kpi-card__label">Found Reports</div>
+              <div className="kpi-card__value" id="stat-found">{stats.foundCount}</div>
+              <div className="kpi-card__sub">Held &amp; awaiting claim</div>
+            </div>
+            <span className="kpi-card__icon kpi-card__icon--success" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-            </div>
-            <div className="stat-card__body">
-              <div className="stat-card__value" id="stat-found" aria-label="Found items count">
-                {stats.foundCount}
-              </div>
-              <div className="stat-card__label">Found Items Reported</div>
-              <div className="stat-card__trend up">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-                Awaiting owners
-              </div>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          {/* Matches */}
-          <div className="stat-card" style={{ '--card-accent': 'var(--gradient-brand)' }}>
-            <div className="stat-card__icon" style={{ background: 'rgba(var(--clr-primary-rgb),0.10)', color: 'var(--clr-primary)' }} aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M9 12l2 2 4-4" />
-                <path d="M21 12c0 4.97-4.03 9-9 9S3 16.97 3 12 7.03 3 12 3s9 4.03 9 9z" />
+          <button
+            type="button"
+            className="kpi-card kpi-card--link"
+            onClick={() => onNavigate('matches')}
+            aria-label={`Smart matches: ${matchesCount}. Open Smart Matches`}
+          >
+            <div>
+              <div className="kpi-card__label">Smart Matches</div>
+              <div className="kpi-card__value" id="stat-matches">{matchesCount}</div>
+              <div className="kpi-card__sub">Auto-paired candidates</div>
+            </div>
+            <span className="kpi-card__icon kpi-card__icon--primary" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
-            </div>
-            <div className="stat-card__body">
-              <div className="stat-card__value" id="stat-matches" aria-label="Smart matches count">
-                {matchesCount}
-              </div>
-              <div className="stat-card__label">Smart Matches Found</div>
-              <div className="stat-card__trend up">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-                Auto-detected
-              </div>
-            </div>
-          </div>
+            </span>
+          </button>
 
-          {/* Total Reports */}
-          <div className="stat-card" style={{ '--card-accent': 'linear-gradient(90deg,#F59E0B,#FCD34D)' }}>
-            <div className="stat-card__icon" style={{ background: 'var(--clr-warning-bg)', color: 'var(--clr-warning)' }} aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
+          <button
+            type="button"
+            className="kpi-card kpi-card--link"
+            onClick={() => onNavigate('analytics')}
+            aria-label={`Recovery rate ${recoveryRate}%, ${stats.resolved} of ${stats.total} reports resolved. Open Analytics`}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="kpi-card__label">Recovery Rate</div>
+              <div className="kpi-card__value" id="stat-total">{recoveryRate}%</div>
+              <div className="kpi-card__sub">
+                {stats.resolved} of {stats.total} reports resolved
+              </div>
+              <div className="kpi-card__bar" aria-hidden="true">
+                <div className="kpi-card__bar-fill" style={{ width: `${recoveryRate}%` }} />
+              </div>
+            </div>
+            <span className="kpi-card__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 20V10" />
+                <path d="M12 20V4" />
+                <path d="M6 20v-6" />
               </svg>
-            </div>
-            <div className="stat-card__body">
-              <div className="stat-card__value" id="stat-total" aria-label="Total items count">
-                {stats.total}
-              </div>
-              <div className="stat-card__label">Total Reports</div>
-              <div className="stat-card__trend">
-                All time
-              </div>
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
       </section>
 
-      {/* Main Content Grid */}
+      {/* Main Two-Column Workspace */}
       <div className="dashboard-main-grid">
-        <div>
-          {/* Quick Actions */}
-          <section className="card mb-6" aria-labelledby="quick-actions-title">
-            <h2 id="quick-actions-title" className="font-semibold mb-4" style={{ fontSize: 'var(--text-base)' }}>
-              Quick Actions
-            </h2>
-            <div className="quick-actions">
-              <button
-                type="button"
-                className="quick-action-card quick-action-card--lost"
-                onClick={() => onNavigate('report-lost')}
-              >
-                <span aria-hidden="true">🔴</span>
-                <strong>Report Lost</strong>
-              </button>
-              <button
-                type="button"
-                className="quick-action-card quick-action-card--found"
-                onClick={() => onNavigate('report-found')}
-              >
-                <span aria-hidden="true">🟢</span>
-                <strong>Report Found</strong>
-              </button>
-              <button
-                type="button"
-                className="quick-action-card quick-action-card--browse"
-                onClick={() => onNavigate('browse')}
-              >
-                <span aria-hidden="true">🔍</span>
-                <strong>Browse All</strong>
-              </button>
-              <button
-                type="button"
-                className="quick-action-card quick-action-card--matches"
-                onClick={() => onNavigate('matches')}
-              >
-                <span aria-hidden="true">⚡</span>
-                <strong>View Matches</strong>
-              </button>
-            </div>
-          </section>
-
-          {/* Recent Activity */}
-          <section className="card" aria-labelledby="activity-title">
-            <div className="flex-between mb-4">
-              <h2 id="activity-title" className="font-semibold" style={{ fontSize: 'var(--text-base)' }}>
-                Recent Activity
-              </h2>
-              <button
-                className="btn btn--ghost btn--sm"
-                onClick={() => onNavigate('browse')}
-              >
-                View All
-              </button>
+        {/* Left Main Column */}
+        <div className="dashboard-stack">
+          {/* Filterable Activity Feed */}
+          <section className="pro-card" aria-labelledby="activity-title">
+            <div className="pro-card__header">
+              <div>
+                <h2 id="activity-title" className="pro-card__title">Recent Activity</h2>
+                <p className="pro-card__subtitle">
+                  Select any report to inspect location notes or verify ownership.
+                </p>
+              </div>
+              <div className="seg-tabs" role="tablist" aria-label="Filter recent activity">
+                {feedTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={feedFilter === tab.id}
+                    className={`seg-tab ${feedFilter === tab.id ? 'is-active' : ''}`}
+                    onClick={() => setFeedFilter(tab.id)}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="seg-tab__count">{tab.count}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div id="activity-feed" className="activity-feed" aria-live="polite">
-              {recentItems.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--clr-text-secondary)', fontSize: 'var(--text-sm)' }}>
-                  No recent activity found. Report an item to get started!
+            <div id="activity-feed" className="feed-list" aria-live="polite">
+              {filteredFeed.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--clr-text-secondary)', fontSize: 'var(--text-sm)' }}>
+                  {feedFilter === 'urgent'
+                    ? 'No urgent open items right now.'
+                    : 'No reports found for this filter.'}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {recentItems.map((item) => (
-                    <div
+                filteredFeed.map((item) => {
+                  const location = item.locationLost || item.locationFound || 'Campus';
+                  const dateLabel = formatDate(item.dateLost || item.dateFound || item.createdAt);
+                  const categoryLabel = getCategoryLabel(item.category);
+                  const isUrgentActive = item.isUrgent && item.status !== 'resolved';
+                  const hasReward = item.type === 'lost' && item.rewardAmount && item.status !== 'resolved';
+
+                  return (
+                    <button
                       key={item.id}
-                      className="activity-item"
+                      type="button"
+                      className="feed-row"
                       onClick={() => onViewDetail(item)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '10px 12px',
-                        borderRadius: 'var(--radius-md)',
-                        background: 'var(--clr-bg)',
-                        cursor: 'pointer',
-                        transition: 'background var(--dur-fast)',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--clr-surface-hover)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--clr-bg)')}
                     >
-                      <span style={{ fontSize: '24px', flexShrink: 0 }}>
+                      <span className="feed-row__icon" aria-hidden="true">
                         {getCategoryEmoji(item.category)}
                       </span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ margin: '0 0 2px', fontWeight: 600, fontSize: 'var(--text-sm)', color: 'var(--clr-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {item.name}
-                        </p>
-                        <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--clr-text-secondary)' }}>
-                          📍 {item.locationLost || item.locationFound || 'Campus'} · 📅 {formatDate(item.dateLost || item.dateFound || item.createdAt)}
-                        </p>
+                      <div className="feed-row__body">
+                        <div className="feed-row__title">{item.name}</div>
+                        <div className="feed-row__meta">
+                          {categoryLabel} · {truncate(location, 30)} · {dateLabel}
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        {item.isUrgent && item.status !== 'resolved' && (
-                          <span
-                            className="badge"
-                            style={{
-                              background: 'var(--clr-danger)',
-                              color: '#fff',
-                              fontSize: '10px',
-                              padding: '2px 6px',
-                              fontWeight: 700,
-                            }}
-                          >
-                            🚨 Urgent
+                      <div className="feed-row__badges">
+                        {isUrgentActive && (
+                          <span className="badge badge--lost">Urgent</span>
+                        )}
+                        {!isUrgentActive && hasReward && (
+                          <span className="badge" style={{ background: 'var(--clr-warning-bg)', color: 'var(--clr-warning)' }}>
+                            ₹{item.rewardAmount}
                           </span>
                         )}
-                        {item.type === 'lost' && item.rewardAmount && item.status !== 'resolved' && (
-                          <span
-                            className="badge"
-                            style={{
-                              background: '#f59e0b',
-                              color: '#fff',
-                              fontSize: '10px',
-                              padding: '2px 6px',
-                              fontWeight: 700,
-                            }}
-                          >
-                            🎁 ₹{item.rewardAmount}
-                          </span>
-                        )}
-                        <span className={`badge badge--${item.type}`}>
-                          {item.type === 'lost' ? 'Lost' : 'Found'}
-                        </span>
-                        {item.status === 'resolved' && (
+                        {item.status === 'resolved' ? (
                           <span className="badge badge--resolved">Resolved</span>
+                        ) : (
+                          <span className={`badge badge--${item.type}`}>
+                            {item.type === 'lost' ? 'Lost' : 'Found'}
+                          </span>
                         )}
+                        <span className="feed-row__arrow" aria-hidden="true">→</span>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    </button>
+                  );
+                })
               )}
             </div>
-          </section>
-        </div>
 
-        {/* Right Column */}
-        <aside>
-          {/* Quote Widget */}
-          <section className="quote-widget mb-6" aria-labelledby="quote-title">
-            <h2 id="quote-title" className="sr-only">Daily Inspiration</h2>
-            <div id="quote-content">
-              {loadingQuote ? (
-                <div className="quote-widget__loader">
-                  <div className="spinner spinner--sm" style={{ borderColor: 'rgba(255,255,255,0.3)', borderTopColor: 'white' }} />
-                  <span>Loading inspiration…</span>
-                </div>
-              ) : quote ? (
-                <div style={{ padding: 'var(--space-4)' }}>
-                  <p style={{ fontStyle: 'italic', fontSize: 'var(--text-sm)', marginBottom: '8px', lineHeight: 'var(--lh-relaxed)', color: 'white' }}>
-                    "{quote.content}"
-                  </p>
-                  {quote.author && (
-                    <span style={{ fontSize: 'var(--text-xs)', color: 'rgba(255,255,255,0.8)', display: 'block', textAlign: 'right' }}>
-                      — {quote.author}
-                    </span>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          </section>
-
-          {/* Recent Items (mini list) */}
-          <section className="card" aria-labelledby="recent-title">
-            <div className="flex-between mb-4">
-              <h2 id="recent-title" className="font-semibold" style={{ fontSize: 'var(--text-base)' }}>
-                Recent Items
-              </h2>
+            <div className="feed-footer">
+              <span className="text-xs text-muted">
+                Showing {filteredFeed.length} of {filteredAllCount[feedFilter]} matching reports
+              </span>
               <button
+                type="button"
                 className="btn btn--ghost btn--sm"
                 onClick={() => onNavigate('browse')}
               >
-                All
+                Browse full catalog →
               </button>
             </div>
-            <div id="recent-items-grid" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }} aria-live="polite">
-              {recentItems.slice(0, 4).map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => onViewDetail(item)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '8px 10px',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--clr-border-light)',
-                    background: 'var(--clr-surface)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span style={{ fontSize: '20px' }}>{getCategoryEmoji(item.category)}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontWeight: 600, fontSize: 'var(--text-xs)', color: 'var(--clr-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {item.name}
-                    </p>
-                    <p style={{ margin: 0, fontSize: '11px', color: 'var(--clr-text-tertiary)' }}>
-                      {truncate(item.locationLost || item.locationFound || '', 24)}
-                    </p>
-                  </div>
-                  <span className={`badge badge--${item.type}`} style={{ fontSize: '10px', padding: '2px 6px' }}>
-                    {item.type}
-                  </span>
+          </section>
+
+          {/* Campus Activity Hotspots */}
+          {campusHotspots.length > 0 && (
+            <section className="pro-card" aria-labelledby="hotspots-title">
+              <div className="pro-card__header">
+                <div>
+                  <h2 id="hotspots-title" className="pro-card__title">Active Campus Hotspots</h2>
+                  <p className="pro-card__subtitle">
+                    Locations with the highest number of reported lost &amp; found items.
+                  </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => onNavigate('analytics')}
+                >
+                  Open Analytics →
+                </button>
+              </div>
+
+              <div className="hotspot-list">
+                {campusHotspots.map((spot) => (
+                  <div key={spot.name}>
+                    <div className="hotspot-row__top">
+                      <span className="hotspot-row__name">{spot.name}</span>
+                      <span className="hotspot-row__count">
+                        {spot.count} report{spot.count !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <div className="hotspot-row__bar" aria-hidden="true">
+                      <div className="hotspot-row__fill" style={{ width: `${spot.widthPct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right Sidebar Column */}
+        <aside className="dashboard-stack">
+          {/* Quick Actions */}
+          <section className="pro-card" aria-labelledby="quick-actions-title">
+            <div className="pro-card__header">
+              <div>
+                <h2 id="quick-actions-title" className="pro-card__title">Quick Actions</h2>
+                <p className="pro-card__subtitle">Jump straight to common tasks.</p>
+              </div>
             </div>
+            <div className="pro-actions-grid">
+              <button
+                type="button"
+                className="pro-action-btn"
+                onClick={() => onNavigate('report-lost')}
+              >
+                <span className="pro-action-btn__icon pro-action-btn__icon--lost" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </span>
+                <div>
+                  <span className="pro-action-btn__label">Report Lost</span>
+                  <span className="pro-action-btn__sub">File missing item</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="pro-action-btn"
+                onClick={() => onNavigate('report-found')}
+              >
+                <span className="pro-action-btn__icon pro-action-btn__icon--found" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <div>
+                  <span className="pro-action-btn__label">Report Found</span>
+                  <span className="pro-action-btn__sub">Log found item</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="pro-action-btn"
+                onClick={() => onNavigate('browse')}
+              >
+                <span className="pro-action-btn__icon pro-action-btn__icon--browse" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </span>
+                <div>
+                  <span className="pro-action-btn__label">Browse Catalog</span>
+                  <span className="pro-action-btn__sub">Filter all reports</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="pro-action-btn"
+                onClick={() => onNavigate('matches')}
+              >
+                <span className="pro-action-btn__icon pro-action-btn__icon--matches" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </span>
+                <div>
+                  <span className="pro-action-btn__label">Smart Matches</span>
+                  <span className="pro-action-btn__sub">{matchesCount} auto-pairs</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          {/* Top Smart Matches Preview */}
+          <section className="pro-card" aria-labelledby="top-matches-title">
+            <div className="pro-card__header">
+              <div>
+                <h2 id="top-matches-title" className="pro-card__title">Top Smart Matches</h2>
+                <p className="pro-card__subtitle">Highest-confidence lost &amp; found pairs.</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => onNavigate('matches')}
+              >
+                View all
+              </button>
+            </div>
+
+            {topMatches.length === 0 ? (
+              <p className="text-xs text-muted" style={{ margin: 0, lineHeight: 'var(--lh-relaxed)' }}>
+                No candidate matches above 20% right now. New reports are compared automatically.
+              </p>
+            ) : (
+              <div className="feed-list">
+                {topMatches.map((match) => {
+                  const pct = Math.round(match.pct ?? 0);
+                  const { label, color } = matchLabel(pct);
+                  return (
+                    <button
+                      key={`${match.lostItem.id}-${match.foundItem.id}`}
+                      type="button"
+                      className="feed-row"
+                      onClick={() => onViewDetail(match.foundItem)}
+                    >
+                      <div className="feed-row__body">
+                        <div className="feed-row__title">{match.lostItem.name}</div>
+                        <div className="feed-row__meta">
+                          {label} · Found at {truncate(match.foundItem.locationFound || 'Campus', 22)}
+                        </div>
+                      </div>
+                      <span
+                        className="badge"
+                        style={{
+                          background: `${color}1a`,
+                          color,
+                          fontFamily: 'var(--font-mono)',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {pct}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Daily Inspiration Note */}
+          <section className="note-card" aria-labelledby="quote-title">
+            <div id="quote-title" className="note-card__eyebrow">Daily Campus Note</div>
+            {loadingQuote ? (
+              <p className="note-card__quote" style={{ margin: 0 }}>Loading quote…</p>
+            ) : quote ? (
+              <>
+                <p className="note-card__quote">"{quote.content}"</p>
+                {quote.author && (
+                  <div className="note-card__author">— {quote.author}</div>
+                )}
+              </>
+            ) : null}
           </section>
         </aside>
       </div>

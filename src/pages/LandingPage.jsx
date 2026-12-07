@@ -10,11 +10,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getUserInitials } from '../services/auth.js';
-import { getStorageStats, getLostItems, getFoundItems } from '../services/storage.js';
-import { getAllMatches } from '../services/matching.js';
 import ShowcaseDeck from '../components/ShowcaseDeck.jsx';
 import DarkHeroBanner from '../components/DarkHeroBanner.jsx';
+import LightHeroBanner from '../components/LightHeroBanner.jsx';
 import SituationsGrid from '../components/SituationsGrid.jsx';
+import '../css/landing-nav.css';
 
 export default function LandingPage({
   onNavigate,
@@ -22,22 +22,8 @@ export default function LandingPage({
   onToggleTheme,
 }) {
   const { user, logout } = useAuth();
-  const [stats, setStats] = useState({ lostCount: 0, foundCount: 0, matchesCount: 0 });
   const [openFaq, setOpenFaq] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
-
-  // Load live statistics
-  useEffect(() => {
-    const s = getStorageStats();
-    const lost = getLostItems();
-    const found = getFoundItems();
-    const matches = getAllMatches(lost, found, 20);
-    setStats({
-      lostCount: s.lostCount,
-      foundCount: s.foundCount,
-      matchesCount: matches.length,
-    });
-  }, []);
 
   // Scroll listener for the scroll-to-top button
   useEffect(() => {
@@ -126,20 +112,9 @@ export default function LandingPage({
           <div id="landing-nav-actions" style={{ display: 'flex', gap: 'var(--space-3)', marginLeft: 'auto', alignItems: 'center' }}>
             <button
               id="landing-theme"
+              className="landing-nav__theme-btn"
               onClick={onToggleTheme}
               aria-label="Toggle dark mode"
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: 'var(--radius-md)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--clr-text-secondary)',
-                border: '1px solid var(--clr-border)',
-                background: 'transparent',
-                cursor: 'pointer',
-              }}
             >
               {theme === 'dark' ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -224,64 +199,11 @@ export default function LandingPage({
       </header>
 
       <main id="main-content">
-        {/* ── Hero (Dark Mode Framed Banner vs Light Mode Original Hero) ── */}
+        {/* ── Hero (Dark Mode Banner vs Light Mode Fluted-Glass Hero) ── */}
         {theme === 'dark' ? (
           <DarkHeroBanner onNavigate={onNavigate} />
         ) : (
-          <section className="hero" id="hero" aria-label="Hero section">
-            <div className="hero-bg-blob hero-bg-blob--1" aria-hidden="true" />
-            <div className="hero-bg-blob hero-bg-blob--2" aria-hidden="true" />
-
-            <div className="hero__inner">
-              <div className="hero__content animate-slide-up">
-                <div className="hero__badge">
-                  <span>✨</span> Smart Lost &amp; Found for Campuses
-                </div>
-                <h1 className="hero__title">
-                  Lost Something?<br />
-                  <span className="gradient-text">TraceIt Finds It.</span>
-                </h1>
-                <p className="hero__subtitle">
-                  A centralized platform where students report lost and found items.
-                  Our smart matching engine connects owners with finders — automatically.
-                </p>
-                <div className="hero__cta">
-                  <button
-                    className="btn btn--primary btn--lg"
-                    onClick={() => onNavigate('report-lost')}
-                  >
-                    Report Lost Item
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ marginLeft: '8px' }}>
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </button>
-                  <button
-                    className="btn btn--ghost btn--lg"
-                    onClick={() => onNavigate('browse')}
-                  >
-                    Browse Items
-                  </button>
-                </div>
-
-                <p className="hero__stats-label">Live Campus Stats</p>
-                <div className="hero__stats">
-                  <div>
-                    <div className="hero__stat-num" id="hero-stat-lost">{stats.lostCount}</div>
-                    <div className="hero__stat-label">Items Reported Lost</div>
-                  </div>
-                  <div>
-                    <div className="hero__stat-num" id="hero-stat-found">{stats.foundCount}</div>
-                    <div className="hero__stat-label">Items Found</div>
-                  </div>
-                  <div>
-                    <div className="hero__stat-num" id="hero-stat-match">{stats.matchesCount}</div>
-                    <div className="hero__stat-label">Smart Matches</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <LightHeroBanner onNavigate={onNavigate} />
         )}
 
         {/* ── Fanned 5-Card Interactive Feature Showcase ── */}
@@ -308,83 +230,6 @@ export default function LandingPage({
             </div>
           </div>
         </div>
-
-        {/* ── Features ───────────────────────────────── */}
-        <section id="features" className="padded" aria-labelledby="features-title">
-          <div style={{ maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: '0 var(--space-8)' }}>
-            <header className="section-header">
-              <p className="section-label">✦ Features</p>
-              <h2 className="section-title" id="features-title">
-                Everything You Need to <span className="gradient-text">Recover</span> What's Yours
-              </h2>
-              <p className="section-subtitle">
-                A complete lost-and-found system built specifically for busy campus environments.
-              </p>
-            </header>
-
-            <div className="features-grid">
-              <article className="feature-card reveal visible" aria-label="Report Items feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(108,99,255,0.10)' }} aria-hidden="true">
-                  📝
-                </div>
-                <h3 className="feature-card__title">Quick Reporting</h3>
-                <p className="feature-card__desc">
-                  Report a lost or found item in under 60 seconds. Upload a photo, describe it, and you're done.
-                </p>
-              </article>
-
-              <article className="feature-card reveal visible delay-1" aria-label="Smart Matching feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(255,101,132,0.10)' }} aria-hidden="true">
-                  🧠
-                </div>
-                <h3 className="feature-card__title">Smart Matching</h3>
-                <p className="feature-card__desc">
-                  Our JS-powered matching engine scores items across category, brand, color, location, and keywords — instantly.
-                </p>
-              </article>
-
-              <article className="feature-card reveal visible delay-2" aria-label="False Claim Protection feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(59,130,246,0.10)' }} aria-hidden="true">
-                  🛡️
-                </div>
-                <h3 className="feature-card__title">False Claim Protection</h3>
-                <p className="feature-card__desc">
-                  Found item photos and sensitive details remain locked until genuine owners answer verification challenge questions.
-                </p>
-              </article>
-
-              <article className="feature-card reveal visible delay-3" aria-label="Real-time Search feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(16,185,129,0.10)' }} aria-hidden="true">
-                  🔍
-                </div>
-                <h3 className="feature-card__title">Real-Time Search</h3>
-                <p className="feature-card__desc">
-                  Search and filter items by name, category, location, and date. Results update as you type.
-                </p>
-              </article>
-
-              <article className="feature-card reveal visible delay-4" aria-label="Dark Mode feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(245,158,11,0.10)' }} aria-hidden="true">
-                  🌙
-                </div>
-                <h3 className="feature-card__title">Dark Mode</h3>
-                <p className="feature-card__desc">
-                  Switch between light and dark themes. Your preference is saved and persists across sessions.
-                </p>
-              </article>
-
-              <article className="feature-card reveal visible delay-5" aria-label="Data Export feature">
-                <div className="feature-card__icon" style={{ background: 'rgba(239,68,68,0.10)' }} aria-hidden="true">
-                  📤
-                </div>
-                <h3 className="feature-card__title">Import / Export</h3>
-                <p className="feature-card__desc">
-                  Export all your data as JSON for backup. Import it back anytime. Full data portability, no lock-in.
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
 
         {/* ── How It Works ────────────────────────────── */}
         <section id="how-it-works" className="padded" style={{ background: 'var(--clr-surface)' }} aria-labelledby="steps-title">
