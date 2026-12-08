@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getUserInitials } from '../services/auth.js';
+import PixelAvatar from './PixelAvatar.jsx';
 
 export default function Sidebar({
   activePage,
@@ -17,7 +17,7 @@ export default function Sidebar({
   totalItemsCount = 0,
   matchesCount = 0,
 }) {
-  const { user, logout } = useAuth();
+  const { user, logout, openAvatarPicker } = useAuth();
 
   const handleLinkClick = (page) => {
     onNavigate(page);
@@ -181,13 +181,25 @@ export default function Sidebar({
         {user && (
           <div className="sidebar__user">
             <div className="sidebar__user-inner">
-              <div
-                className="sidebar__user-avatar"
-                style={{ background: user.avatarBg || '#2563EB' }}
-                aria-hidden="true"
+              <button
+                type="button"
+                className="pixel-avatar-trigger"
+                onClick={openAvatarPicker}
+                aria-label="Choose pixel character"
+                title="Choose pixel character"
               >
-                {getUserInitials(user.name)}
-              </div>
+                <PixelAvatar
+                  id={user.avatarId}
+                  seed={user.email || user.name}
+                  size={38}
+                />
+                <span className="pixel-avatar-trigger__edit" aria-hidden="true">
+                  <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                  </svg>
+                </span>
+              </button>
               <div className="sidebar__user-details">
                 <div className="sidebar__user-name" title={user.name}>
                   {user.name}

@@ -9,6 +9,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import PixelAvatar from './PixelAvatar.jsx';
 import {
   getCategoryEmoji,
   formatDate,
@@ -598,14 +599,19 @@ export default function ItemDetailModal({
                 </p>
                 {unlocked ? (
                   <>
-                    <p style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--clr-text-primary)', margin: '0 0 2px' }}>
-                      {item.contactName || '—'}
-                    </p>
-                    {item.contactEmail && (
-                      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--clr-text-secondary)', margin: '0 0 2px' }}>
-                        {item.contactEmail}
-                      </p>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                      <PixelAvatar seed={item.contactEmail || item.contactName} size={32} />
+                      <div style={{ minWidth: 0 }}>
+                        <p style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--clr-text-primary)', margin: 0 }}>
+                          {item.contactName || '—'}
+                        </p>
+                        {item.contactEmail && (
+                          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--clr-text-secondary)', margin: '2px 0 0' }}>
+                            {item.contactEmail}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                     {item.contactPhone && (
                       <p style={{ fontSize: 'var(--text-sm)', color: 'var(--clr-text-secondary)', margin: 0 }}>
                         {item.contactPhone}

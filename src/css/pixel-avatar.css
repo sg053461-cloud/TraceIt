@@ -1,0 +1,267 @@
+/* ============================================================
+   TraceIt — 1-Bit Pixel Character Avatar System
+   pixel-avatar.css
+   Light Mode: #111114 ink on #F4F4F6 frame (1px rgba(17,17,20,0.12))
+   Dark Mode:  #F4F4F6 ink on #18181C frame (1px rgba(255,255,255,0.15))
+   ============================================================ */
+
+.pixel-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #F4F4F6;
+  color: #111114;
+  border: 1px solid rgba(17, 17, 20, 0.12);
+  padding: 2px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease-out, transform 0.2s ease-out, background 0.2s ease-out;
+}
+
+.pixel-avatar--round {
+  border-radius: 9999px;
+}
+
+.pixel-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+[data-theme="dark"] .pixel-avatar {
+  background: #18181C;
+  color: #F4F4F6;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Interactive Avatar Trigger Button */
+.pixel-avatar-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform 0.2s ease-out;
+}
+
+.pixel-avatar-trigger:hover {
+  transform: translateY(-1px);
+}
+
+.pixel-avatar-trigger:hover .pixel-avatar {
+  border-color: rgba(17, 17, 20, 0.32);
+}
+
+[data-theme="dark"] .pixel-avatar-trigger:hover .pixel-avatar {
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.pixel-avatar-trigger:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+.pixel-avatar-trigger__edit {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #111114;
+  color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  pointer-events: none;
+}
+
+.pixel-avatar-trigger:hover .pixel-avatar-trigger__edit,
+.pixel-avatar-trigger:focus-visible .pixel-avatar-trigger__edit {
+  opacity: 1;
+  transform: scale(1);
+}
+
+[data-theme="dark"] .pixel-avatar-trigger__edit {
+  background: #F4F4F6;
+  color: #0A0A0C;
+  border-color: #141417;
+}
+
+/* ── Choose Your Character Picker Modal ────────────────── */
+.avatar-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+[data-theme="dark"] .avatar-picker-backdrop {
+  background: rgba(0, 0, 0, 0.64);
+}
+
+.avatar-picker-dialog {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.22);
+  padding: 20px;
+  color: #111114;
+}
+
+[data-theme="dark"] .avatar-picker-dialog {
+  background: #141417;
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  color: #F4F4F6;
+}
+
+.avatar-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.avatar-picker-title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: inherit;
+}
+
+.avatar-picker-sub {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+  margin: 3px 0 0;
+}
+
+.avatar-picker-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  background: #F4F4F6;
+  color: #52525B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease-out, color 0.18s ease-out;
+}
+
+.avatar-picker-close:hover {
+  background: #E4E4E7;
+  color: #111114;
+}
+
+[data-theme="dark"] .avatar-picker-close {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #A1A1AA;
+}
+
+[data-theme="dark"] .avatar-picker-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+/* 4x4 Grid of 16 Characters */
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.avatar-choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border-radius: 12px;
+  background: #FAFAFC;
+  border: 1px solid rgba(17, 17, 20, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease-out, border-color 0.2s ease-out, background 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.avatar-choice-card:hover {
+  transform: scale(1.05);
+  border-color: rgba(17, 17, 20, 0.26);
+  background: #FFFFFF;
+}
+
+.avatar-choice-card.is-selected {
+  border-color: #111114;
+  box-shadow: 0 0 0 2px #111114;
+  background: #FFFFFF;
+}
+
+[data-theme="dark"] .avatar-choice-card {
+  background: #1A1A1F;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .avatar-choice-card:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: #222229;
+}
+
+[data-theme="dark"] .avatar-choice-card.is-selected {
+  border-color: #F4F4F6;
+  box-shadow: 0 0 0 2px #F4F4F6;
+  background: #222229;
+}
+
+.avatar-choice-card:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+.avatar-choice-card__label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--clr-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.avatar-choice-card__check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #E11D48;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

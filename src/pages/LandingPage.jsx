@@ -9,19 +9,21 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getUserInitials } from '../services/auth.js';
 import ShowcaseDeck from '../components/ShowcaseDeck.jsx';
 import DarkHeroBanner from '../components/DarkHeroBanner.jsx';
 import LightHeroBanner from '../components/LightHeroBanner.jsx';
 import SituationsGrid from '../components/SituationsGrid.jsx';
+import PixelAvatar from '../components/PixelAvatar.jsx';
+import LandingFooter from '../components/LandingFooter.jsx';
 import '../css/landing-nav.css';
+import '../css/landing-lower.css';
 
 export default function LandingPage({
   onNavigate,
   theme,
   onToggleTheme,
 }) {
-  const { user, logout } = useAuth();
+  const { user, logout, openAvatarPicker } = useAuth();
   const [openFaq, setOpenFaq] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -138,23 +140,19 @@ export default function LandingPage({
             {user ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      background: user.avatarBg || '#2563EB',
-                      color: 'white',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                    }}
-                    title={`${user.name} (${user.role})`}
+                  <button
+                    type="button"
+                    className="pixel-avatar-trigger"
+                    onClick={openAvatarPicker}
+                    aria-label={`Change character avatar (${user.name})`}
+                    title="Choose pixel character"
                   >
-                    {getUserInitials(user.name)}
-                  </div>
+                    <PixelAvatar
+                      id={user.avatarId}
+                      seed={user.email || user.name}
+                      size={32}
+                    />
+                  </button>
                   <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--clr-text-primary)' }}>
                     {user.name.split(' ')[0]}
                   </span>
@@ -287,24 +285,32 @@ export default function LandingPage({
         <section id="faq" className="padded" style={{ background: 'var(--clr-surface)' }} aria-labelledby="faq-title">
           <div style={{ maxWidth: 'var(--content-max-width)', margin: '0 auto', padding: '0 var(--space-8)' }}>
             <header className="section-header">
-              <p className="section-label">❓ FAQ</p>
+              <div className="landing-eyebrow">
+                <span className="landing-eyebrow__dot" aria-hidden="true" />
+                <span>FAQ</span>
+              </div>
               <h2 className="section-title" id="faq-title">
                 Frequently Asked <span className="gradient-text">Questions</span>
               </h2>
             </header>
 
-            <div className="faq-list" role="list">
+            <div className="faq-list--pro" role="list">
               {faqItems.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
                   <div key={idx} className={`faq-item ${isOpen ? 'open' : ''}`} role="listitem">
                     <button
-                      className="faq-question"
+                      type="button"
+                      className="faq-question--pro"
                       aria-expanded={isOpen}
                       onClick={() => toggleFaq(idx)}
                     >
-                      {item.q}
-                      <span className="faq-icon" aria-hidden="true">+</span>
+                      <span>{item.q}</span>
+                      <span className="faq-chevron" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </span>
                     </button>
                     <div className={`faq-answer ${isOpen ? 'open' : ''}`} role="region">
                       <p>{item.a}</p>
@@ -315,145 +321,9 @@ export default function LandingPage({
             </div>
           </div>
         </section>
-
-        {/* ── CTA ─────────────────────────────────────── */}
-        <section className="padded" aria-label="Call to action">
-          <div className="cta-section">
-            <div
-              className="hero-bg-blob"
-              style={{
-                width: '300px',
-                height: '300px',
-                background: 'rgba(255,255,255,0.15)',
-                top: '-50px',
-                right: '-50px',
-                animationDelay: '0s',
-              }}
-              aria-hidden="true"
-            />
-            <div
-              className="hero-bg-blob"
-              style={{
-                width: '200px',
-                height: '200px',
-                background: 'rgba(255,255,255,0.10)',
-                bottom: '-30px',
-                left: '-30px',
-                animationDelay: '-3s',
-              }}
-              aria-hidden="true"
-            />
-            <h2
-              style={{
-                fontSize: 'var(--text-4xl)',
-                fontWeight: 'var(--fw-extrabold)',
-                color: 'white',
-                marginBottom: 'var(--space-4)',
-                position: 'relative',
-              }}
-            >
-              Lost Something Today?
-            </h2>
-            <p
-              style={{
-                color: 'rgba(255,255,255,0.85)',
-                fontSize: 'var(--text-lg)',
-                maxWidth: '480px',
-                margin: '0 auto var(--space-8)',
-                lineHeight: 'var(--lh-relaxed)',
-                position: 'relative',
-              }}
-            >
-              Join thousands of students who've already recovered their belongings through TraceIt.
-            </p>
-            <div
-              style={{
-                display: 'flex',
-                gap: 'var(--space-4)',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-                position: 'relative',
-              }}
-            >
-              <button
-                className="btn btn--lg"
-                style={{ background: 'white', color: 'var(--clr-primary)', fontWeight: 'var(--fw-bold)' }}
-                onClick={() => onNavigate('report-lost')}
-              >
-                Report Lost Item
-              </button>
-              <button
-                className="btn btn--lg"
-                style={{ background: 'rgba(255,255,255,0.15)', color: 'white', border: '2px solid rgba(255,255,255,0.40)' }}
-                onClick={() => onNavigate('report-found')}
-              >
-                Report Found Item
-              </button>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* ── Footer ─────────────────────────────────────── */}
-      <footer>
-        <div className="footer-inner">
-          <div className="footer-col">
-            <a
-              href="#/"
-              className="navbar__brand"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}
-            >
-              <div className="navbar__logo" style={{ width: '32px', height: '32px' }} aria-hidden="true">
-                <img src="/images/logo-icon.png" alt="TraceIt" className="navbar__logo-img" width="32" height="32" />
-              </div>
-              <span style={{ fontWeight: 800, fontSize: 'var(--text-lg)' }}>
-                Trace<span className="gradient-text">It</span>
-              </span>
-            </a>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--clr-text-secondary)', maxWidth: '240px', lineHeight: 'var(--lh-relaxed)' }}>
-              A centralized Lost &amp; Found platform for educational campuses. Built with ❤️ using Vanilla HTML, CSS, and JavaScript.
-            </p>
-          </div>
-
-          <div className="footer-col">
-            <p className="footer-col__title">App</p>
-            <nav className="footer-col__links" aria-label="App links">
-              <a href="#/dashboard" onClick={(e) => { e.preventDefault(); onNavigate('dashboard'); }}>Dashboard</a>
-              <a href="#/browse" onClick={(e) => { e.preventDefault(); onNavigate('browse'); }}>Browse Items</a>
-              <a href="#/matches" onClick={(e) => { e.preventDefault(); onNavigate('matches'); }}>Smart Matches</a>
-              <a href="#/settings" onClick={(e) => { e.preventDefault(); onNavigate('settings'); }}>Settings</a>
-              <a href="#/login" onClick={(e) => { e.preventDefault(); onNavigate('login'); }}>Sign In / Register</a>
-            </nav>
-          </div>
-
-          <div className="footer-col">
-            <p className="footer-col__title">Report</p>
-            <nav className="footer-col__links" aria-label="Report links">
-              <a href="#/report-lost" onClick={(e) => { e.preventDefault(); onNavigate('report-lost'); }}>Report Lost Item</a>
-              <a href="#/report-found" onClick={(e) => { e.preventDefault(); onNavigate('report-found'); }}>Report Found Item</a>
-            </nav>
-          </div>
-
-          <div className="footer-col">
-            <p className="footer-col__title">Project</p>
-            <nav className="footer-col__links" aria-label="Project links">
-              <a href="#features" onClick={(e) => { e.preventDefault(); scrollToSection('features'); }}>Features</a>
-              <a href="#how-it-works" onClick={(e) => { e.preventDefault(); scrollToSection('how-it-works'); }}>How It Works</a>
-              <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('faq'); }}>FAQ</a>
-              <a href="#/login" onClick={(e) => { e.preventDefault(); onNavigate('login'); }}>Campus Portal</a>
-            </nav>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>© 2026 TraceIt. Built for educational purposes.</p>
-          <p>No backend · No frameworks · 100% client-side</p>
-        </div>
-      </footer>
+      <LandingFooter onNavigate={onNavigate} scrollToSection={scrollToSection} />
 
       {/* Scroll-to-top button */}
       {showScrollTop && (

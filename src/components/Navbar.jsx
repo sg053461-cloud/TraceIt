@@ -9,7 +9,7 @@
 
 import React, { useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getUserInitials } from '../services/auth.js';
+import PixelAvatar from './PixelAvatar.jsx';
 
 export default function Navbar({
   onToggleSidebar,
@@ -20,7 +20,7 @@ export default function Navbar({
   onSearchChange,
   isSidebarOpen,
 }) {
-  const { user, logout } = useAuth();
+  const { user, logout, openAvatarPicker } = useAuth();
   const searchInputRef = useRef(null);
 
   // Keyboard shortcut '/' focuses the global search
@@ -130,13 +130,25 @@ export default function Navbar({
 
         {user ? (
           <div className="navbar__user" title={`${user.name} (${user.role})`}>
-            <div
-              className="navbar__user-avatar"
-              style={{ background: user.avatarBg || '#2563EB' }}
-              aria-hidden="true"
+            <button
+              type="button"
+              className="pixel-avatar-trigger"
+              onClick={openAvatarPicker}
+              aria-label={`Change character avatar (${user.name})`}
+              title="Choose pixel character"
             >
-              {getUserInitials(user.name)}
-            </div>
+              <PixelAvatar
+                id={user.avatarId}
+                seed={user.email || user.name}
+                size={34}
+              />
+              <span className="pixel-avatar-trigger__edit" aria-hidden="true">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                </svg>
+              </span>
+            </button>
             <div className="navbar__user-info">
               <span className="navbar__user-name">{user.name}</span>
               <span className="navbar__user-role">{user.role}</span>

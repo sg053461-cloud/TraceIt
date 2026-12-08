@@ -63,6 +63,7 @@ export const DEMO_ACCOUNTS = [
     studentId: 'STU-2024-0892',
     phone: '+91 98765 43210',
     avatarBg: '#2563EB',
+    avatarId: 6,
     createdAt: '2024-01-15T09:00:00.000Z',
   },
   {
@@ -74,6 +75,7 @@ export const DEMO_ACCOUNTS = [
     studentId: 'FAC-1042',
     phone: '+91 98765 43211',
     avatarBg: '#7C3AED',
+    avatarId: 4,
     createdAt: '2024-01-16T10:30:00.000Z',
   },
 ];
@@ -179,6 +181,7 @@ export function login(email, password) {
     studentId: found.studentId || '',
     phone: found.phone || '',
     avatarBg: found.avatarBg || '#2563EB',
+    avatarId: typeof found.avatarId === 'number' ? found.avatarId : 0,
     loginAt: new Date().toISOString(),
   };
 
@@ -230,6 +233,12 @@ export function register({ name, email, password, studentId, phone, role }) {
     Staff: '#0D9488',
   };
 
+  const defaultAvatarByRole = {
+    Student: 6,
+    Faculty: 4,
+    Staff: 8,
+  };
+
   const newUser = {
     id: 'user_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     name: cleanName,
@@ -239,6 +248,7 @@ export function register({ name, email, password, studentId, phone, role }) {
     studentId: (studentId || '').trim(),
     phone: (phone || '').trim(),
     avatarBg: roleColors[role] || '#2563EB',
+    avatarId: defaultAvatarByRole[role] ?? 0,
     createdAt: new Date().toISOString(),
   };
 
@@ -254,11 +264,36 @@ export function register({ name, email, password, studentId, phone, role }) {
     studentId: newUser.studentId,
     phone: newUser.phone,
     avatarBg: newUser.avatarBg,
+    avatarId: newUser.avatarId,
     loginAt: new Date().toISOString(),
   };
 
   saveCurrentUserSession(sessionUser);
   return { success: true, user: sessionUser };
+}
+
+/**
+ * Persists a newly chosen 1-bit pixel avatar ID on the active session and stored user.
+ *
+ * @param {number} avatarId - Index of chosen pixel character (0..15)
+ * @returns {SessionUser|null} Updated session user object
+ */
+export function updateCurrentUserAvatar(avatarId) {
+  const session = getCurrentUserSession();
+  if (!session) return null;
+
+  const updatedSession = { ...session, avatarId };
+  saveCurrentUserSession(updatedSession);
+
+  const users = getStoredUsers();
+  const nextUsers = users.map((u) =>
+    u.id === session.id || u.email?.toLowerCase() === session.email?.toLowerCase()
+      ? { ...u, avatarId }
+      : u
+  );
+  saveStoredUsers(nextUsers);
+
+  return updatedSession;
 }
 
 /**

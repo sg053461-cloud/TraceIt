@@ -2,35 +2,32 @@
  * TraceIt — Authentication Context
  * AuthContext.jsx
  *
- * Manages user authentication state, sign-in, account creation, demo profiles, and sign-out.
+ * Manages user authentication state, sign-in, account creation, demo profiles,
+ * 1-bit pixel avatar selection + persistence, and sign-out.
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   getCurrentUser,
   login as authLogin,
   register as authRegister,
   getDemoAccounts,
   ensureDefaultUsers,
+  updateCurrentUserAvatar,
 } from '../services/auth.js';
 import { clearCurrentUserSession } from '../services/storage.js';
+import AvatarPickerModal from '../components/AvatarPickerModal.jsx';
 
-// Create the Auth Context
 const AuthContext = createContext(null);
 
-/**
- * AuthProvider wraps the application and provides user state and auth actions.
- */
 export function AuthProvider({ children }) {
-  // Read current user from localStorage on initial load
   const [user, setUser] = useState(() => getCurrentUser());
+  const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
 
-  // Ensure default demo users exist in localStorage
   useEffect(() => {
     ensureDefaultUsers();
   }, []);
 
-  // Standard email & password login
   const login = (email, password) => {
     const res = authLogin(email, password);
     if (res.success && res.user) {
@@ -39,7 +36,6 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  // New account registration
   const register = (userData) => {
     const res = authRegister(userData);
     if (res.success && res.user) {
@@ -48,7 +44,6 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  // 1-Click demo account login (Student or Faculty)
   const loginDemo = (accountId) => {
     const demos = getDemoAccounts();
     const target = demos.find((d) => d.id === accountId) || demos[0];
@@ -58,11 +53,30 @@ export function AuthProvider({ children }) {
     return { success: false, message: 'Demo account not found' };
   };
 
-  // Sign out
   const logout = () => {
     clearCurrentUserSession();
     setUser(null);
+    setIsAvatarPickerOpen(false);
   };
+
+  const openAvatarPicker = useCallback(() => {
+    if (user) {
+      setIsAvatarPickerOpen(true);
+    }
+  }, [user]);
+
+  const closeAvatarPicker = useCallback(() => {
+    setIsAvatarPickerOpen(false);
+  }, []);
+
+  const updateAvatar = useCallback((avatarId) => {
+    const updated = updateCurrentUserAvatar(avatarId);
+    if (updated) {
+      setUser(updated);
+    }
+  }, []);
+
+  const resolvedAvatarId = typeof user?.avatarId === 'number' ? user.avatarId : 0;
 
   return (
     <AuthContext.Provider
@@ -73,16 +87,22 @@ export function AuthProvider({ children }) {
         register,
         loginDemo,
         logout,
+        openAvatarPicker,
+        closeAvatarPicker,
+        updateAvatar,
       }}
     >
       {children}
+      <AvatarPickerModal
+        isOpen={isAvatarPickerOpen && Boolean(user)}
+        selectedId={resolvedAvatarId}
+        onSelect={updateAvatar}
+        onClose={closeAvatarPicker}
+      />
     </AuthContext.Provider>
   );
 }
 
-/**
- * Helper hook to consume the auth state in any component.
- */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
