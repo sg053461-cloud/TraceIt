@@ -271,9 +271,24 @@ function MainApp() {
     );
   }
 
-  // ── ROUTE 3: Authenticated Application Chrome (Slim Rail + Bento Bar + View) ─
+  // ── ROUTE 3: Authenticated Application Chrome (Navbar + Sidebar + View) ─
   return (
     <>
+      <Navbar
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        onNavigate={navigateTo}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        searchQuery={searchQuery}
+        onSearchChange={(q) => {
+          setSearchQuery(q);
+          if (activePage !== 'browse') {
+            navigateTo('browse');
+          }
+        }}
+        isSidebarOpen={sidebarOpen}
+      />
+
       <div className="app-wrapper">
         <Sidebar
           activePage={activePage}
@@ -282,26 +297,9 @@ function MainApp() {
           onClose={() => setSidebarOpen(false)}
           totalItemsCount={totalItemsCount}
           matchesCount={matchesCount}
-          theme={theme}
-          onToggleTheme={toggleTheme}
         />
 
         <main className="main-content with-sidebar" id="main-content">
-          <Navbar
-            activePage={activePage}
-            onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-            onNavigate={navigateTo}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-            searchQuery={searchQuery}
-            onSearchChange={(q) => {
-              setSearchQuery(q);
-              if (activePage !== 'browse') {
-                navigateTo('browse');
-              }
-            }}
-            isSidebarOpen={sidebarOpen}
-          />
           {activePage === 'dashboard' && (
             <DashboardPage
               onNavigate={navigateTo}
