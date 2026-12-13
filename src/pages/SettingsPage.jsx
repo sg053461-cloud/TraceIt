@@ -40,15 +40,18 @@ export default function SettingsPage({
     const isChecked = e.target.checked;
     saveSettings({ compactView: isChecked });
     setSettingsState((prev) => ({ ...prev, compactView: isChecked }));
+    document.documentElement.setAttribute('data-compact', isChecked ? 'true' : 'false');
+    if (onDataChanged) onDataChanged();
     if (showToast) {
       showToast({ type: 'info', message: `Compact view ${isChecked ? 'enabled' : 'disabled'}.` });
     }
   };
 
   const handleThresholdChange = (e) => {
-    const val = parseInt(e.target.value) || 30;
+    const val = Math.min(80, Math.max(10, parseInt(e.target.value, 10) || 30));
     saveSettings({ matchThreshold: val });
     setSettingsState((prev) => ({ ...prev, matchThreshold: val }));
+    if (onDataChanged) onDataChanged();
   };
 
   const handleLoadDemoItems = () => {
@@ -328,6 +331,7 @@ export default function SettingsPage({
               <tr><td><kbd>Alt</kbd> + <kbd>F</kbd></td><td>Report Found Item</td></tr>
               <tr><td><kbd>Alt</kbd> + <kbd>B</kbd></td><td>Browse Items</td></tr>
               <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>Smart Matches</td></tr>
+              <tr><td><kbd>Alt</kbd> + <kbd>A</kbd></td><td>Analytics &amp; Insights</td></tr>
               <tr><td><kbd>Alt</kbd> + <kbd>S</kbd></td><td>Settings</td></tr>
               <tr><td><kbd>Alt</kbd> + <kbd>T</kbd></td><td>Toggle Dark / Light Mode</td></tr>
               <tr><td><kbd>Escape</kbd></td><td>Close modal / sidebar</td></tr>

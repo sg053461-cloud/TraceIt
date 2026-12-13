@@ -46,13 +46,17 @@ export default function ItemDetailModal({
   const [showChallengeForm, setShowChallengeForm] = useState(false);
   const [challengeAnswers, setChallengeAnswers] = useState({});
   const [challengeError, setChallengeError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Attempt limiter (3 tries -> 15 min lock, 3 rounds -> permanent block)
   const claimantId = user?.id || user?.email || 'guest';
   const [claim, setClaim] = useState(() => getClaimState(item?.id, claimantId));
 
   useEffect(() => {
-    if (item) setClaim(getClaimState(item.id, claimantId));
+    if (item) {
+      setClaim(getClaimState(item.id, claimantId));
+      setConfirmDelete(false);
+    }
   }, [item?.id, claimantId]);
 
   // Tick every second while locked so the countdown updates and unlocks itself
@@ -105,19 +109,22 @@ export default function ItemDetailModal({
   const isLost = item?.type === 'lost';
   const isResolved = item?.status === 'resolved';
 
-  // Check if current user is the founder / creator of this item
+  // Check if current user is the founder / creator of this item or campus moderator
   const isCreator = Boolean(
     user && item && (
       (user.email && item.contactEmail && user.email.toLowerCase() === item.contactEmail.toLowerCase()) ||
       (user.name && item.contactName && user.name.toLowerCase() === item.contactName.toLowerCase())
     )
   );
+  const isModerator = user?.role === 'Faculty' || user?.role === 'Staff';
+  const canManage = isCreator || isModerator;
 
-  // Unlocked if: already resolved, or user is the creator/owner, or user solved the challenge
-  const unlocked = isResolved || isCreator || isUnlocked;
-
-  // Retrieve verification questions (default Brand & Color + any custom ones)
+  // Retrieve verification questions (brand/color when present + any custom ones)
   const questions = item ? getItemVerificationQuestions(item) : [];
+
+  // Unlocked if: already resolved, creator, solved challenge, or found item has no questions
+  const unlocked = isResolved || isCreator || isUnlocked || (!isLost && questions.length === 0);
+  const canResolve = canManage || unlocked;
 
   // Find candidate matches for this item
   const candidateMatches = useMemo(() => {
@@ -1272,8 +1279,8 @@ export default function ItemDetailModal({
 
         {/* Modal Footer */}
         <div className="modal__footer" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {onToggleStatus && (
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {onToggleStatus && canResolve && (
               <button
                 type="button"
                 className={`btn btn--sm ${item.status === 'resolved' ? 'btn--ghost' : 'btn--secondary'}`}
@@ -1282,14 +1289,33 @@ export default function ItemDetailModal({
                 {item.status === 'resolved' ? 'Reopen Report' : '✓ Mark Resolved'}
               </button>
             )}
-            {onDelete && (
-              <button
-                type="button"
-                className="btn btn--danger btn--sm"
-                onClick={() => onDelete(item)}
-              >
-                Delete
-              </button>
+            {onDelete && canManage && (
+              !confirmDelete ? (
+                <button
+                  type="button"
+                  className="btn btn--danger btn--sm"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete
+                </button>
+              ) : (
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn btn--danger btn--sm"
+                    onClick={() => onDelete(item)}
+                  >
+                    Confirm Delete
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )
             )}
           </div>
 

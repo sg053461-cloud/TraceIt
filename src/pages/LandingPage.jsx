@@ -50,7 +50,7 @@ export default function LandingPage({
   const faqItems = [
     {
       q: 'Is TraceIt free to use?',
-      a: 'Yes, TraceIt is completely free. There are no accounts, no subscriptions, and no ads. Everything runs in your browser using localStorage.',
+      a: 'Yes, TraceIt is completely free for students, faculty, and campus staff — no subscriptions and no ads. Everything runs locally in your browser using localStorage.',
     },
     {
       q: 'Where is my data stored?',
@@ -58,7 +58,7 @@ export default function LandingPage({
     },
     {
       q: 'How does the Smart Matching work?',
-      a: 'The matching engine is pure JavaScript. It scores each (lost, found) pair across category (+30), brand (+25), location (+20), color (+15), description keywords (+10), and name word overlap (+5). Scores above 20% are shown as matches.',
+      a: 'The matching engine is pure JavaScript. It scores each (lost, found) pair across category (+30), brand (+25), location (+20), color (+15), description keywords (+10), and name word overlap (+5). Pairs meeting your confidence threshold (default 30%, adjustable in Smart Matches & Settings) are shown as matches.',
     },
     {
       q: 'Can I upload a photo of the item?',
@@ -70,7 +70,7 @@ export default function LandingPage({
     },
     {
       q: 'What keyboard shortcuts are available?',
-      a: 'Press / to focus the search bar. Use Alt+D for Dashboard, Alt+L for Report Lost, Alt+F for Report Found, Alt+B for Browse, Alt+M for Matches, Alt+S for Settings, and Alt+T to toggle the theme.',
+      a: 'Press / to focus the search bar. Use Alt+D for Dashboard, Alt+L for Report Lost, Alt+F for Report Found, Alt+B for Browse, Alt+M for Matches, Alt+A for Analytics, Alt+S for Settings, and Alt+T to toggle the theme.',
     },
   ];
 

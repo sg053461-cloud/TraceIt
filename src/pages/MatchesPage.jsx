@@ -7,7 +7,7 @@
  * and anti-fraud ownership verification trigger.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import MatchCard from '../components/MatchCard.jsx';
 import { getAllMatches } from '../services/matching.js';
 
@@ -16,11 +16,22 @@ const SCORE_THRESHOLDS = [20, 40, 60, 80];
 export default function MatchesPage({
   lostItems,
   foundItems,
+  defaultThreshold = 30,
   onNavigate,
   onVerifyFoundItem,
 }) {
   const [search, setSearch] = useState('');
-  const [threshold, setThreshold] = useState(20);
+  const [threshold, setThreshold] = useState(defaultThreshold);
+
+  useEffect(() => {
+    setThreshold(defaultThreshold);
+  }, [defaultThreshold]);
+
+  const thresholdOptions = useMemo(
+    () => Array.from(new Set([...SCORE_THRESHOLDS, defaultThreshold])).sort((a, b) => a - b),
+    [defaultThreshold]
+  );
+  const minThreshold = thresholdOptions[0] ?? 20;
 
   const matches = useMemo(() => {
     let all = getAllMatches(lostItems, foundItems, threshold);
@@ -121,7 +132,7 @@ export default function MatchesPage({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-muted font-medium">Min score:</span>
           <div className="seg-tabs" role="group" aria-label="Minimum match score">
-            {SCORE_THRESHOLDS.map((val) => (
+            {thresholdOptions.map((val) => (
               <button
                 key={val}
                 type="button"
@@ -157,17 +168,17 @@ export default function MatchesPage({
             </div>
             <h3 className="empty-state__title">No matches at {threshold}%+</h3>
             <p className="empty-state__message" style={{ color: 'var(--clr-text-secondary)', marginBottom: '16px' }}>
-              {threshold > 20 || search
+              {threshold > minThreshold || search
                 ? 'Try lowering the minimum score threshold or clearing your search filter.'
                 : 'Matches appear automatically when lost and found reports share matching details.'}
             </p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
-              {(threshold > 20 || search) && (
+              {(threshold > minThreshold || search) && (
                 <button
                   type="button"
                   className="btn btn--secondary btn--sm"
                   onClick={() => {
-                    setThreshold(20);
+                    setThreshold(minThreshold);
                     setSearch('');
                   }}
                 >

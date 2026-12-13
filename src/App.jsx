@@ -34,6 +34,7 @@ import {
   deleteFoundItem,
   getTheme,
   setTheme,
+  getSettings,
   ensureDemoItems,
   addItemTimelineEvent,
 } from './services/storage.js';
@@ -144,7 +145,17 @@ function MainApp() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  // Load lost and found collections reactively
+  // Load settings, lost and found collections reactively
+  const appSettings = useMemo(() => getSettings(), [itemsVersion, activePage]);
+  const matchThreshold = appSettings.matchThreshold ?? 30;
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-compact',
+      appSettings.compactView ? 'true' : 'false'
+    );
+  }, [appSettings.compactView]);
+
   const lostItems = useMemo(() => getLostItems(), [itemsVersion, activePage]);
   const foundItems = useMemo(() => getFoundItems(), [itemsVersion, activePage]);
 
@@ -160,9 +171,9 @@ function MainApp() {
   const totalItemsCount = allItems.length;
 
   const matchesCount = useMemo(() => {
-    const matches = getAllMatches(lostItems, foundItems, 20);
+    const matches = getAllMatches(lostItems, foundItems, matchThreshold);
     return matches.length;
-  }, [lostItems, foundItems]);
+  }, [lostItems, foundItems, matchThreshold]);
 
   const refreshItems = () => {
     setItemsVersion((v) => v + 1);
@@ -306,6 +317,7 @@ function MainApp() {
               onViewDetail={(item) => setSelectedItem(item)}
               itemsVersion={itemsVersion}
               matchesCount={matchesCount}
+              matchThreshold={matchThreshold}
             />
           )}
 
@@ -323,6 +335,7 @@ function MainApp() {
             <MatchesPage
               lostItems={lostItems}
               foundItems={foundItems}
+              defaultThreshold={matchThreshold}
               onNavigate={navigateTo}
               onVerifyFoundItem={(item) => setSelectedItem(item)}
             />

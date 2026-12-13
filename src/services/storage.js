@@ -435,10 +435,27 @@ export function exportData() {
  */
 export function importData(data) {
   if (!data || typeof data !== 'object') throw new Error('Invalid data format');
-  if (data.lostItems  && Array.isArray(data.lostItems))  saveLostItems(data.lostItems);
-  if (data.foundItems && Array.isArray(data.foundItems)) saveFoundItems(data.foundItems);
-  if (data.settings   && typeof data.settings === 'object') {
-    writeJSON(StorageKeys.SETTINGS, data.settings);
+
+  const mergeById = (existing, incoming) => {
+    const map = new Map(existing.map((item) => [item.id, item]));
+    incoming.forEach((item) => {
+      if (item && item.id) {
+        map.set(item.id, item);
+      }
+    });
+    return Array.from(map.values()).sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+  };
+
+  if (data.lostItems && Array.isArray(data.lostItems)) {
+    saveLostItems(mergeById(getLostItems(), data.lostItems));
+  }
+  if (data.foundItems && Array.isArray(data.foundItems)) {
+    saveFoundItems(mergeById(getFoundItems(), data.foundItems));
+  }
+  if (data.settings && typeof data.settings === 'object') {
+    saveSettings(data.settings);
   }
 }
 
@@ -815,39 +832,52 @@ export function getItemVerificationQuestions(item) {
 
   const questions = [];
 
-  // Default Question 1: Brand / Manufacturer
-  const brandVal = (item.brand && item.brand.trim() && item.brand.toLowerCase() !== 'generic')
-    ? item.brand.trim()
-    : (item.brand ? item.brand.trim() : 'Generic');
-  questions.push({
-    id: 'default_brand',
-    question: 'What is the brand or manufacturer of this item?',
-    answer: brandVal,
-    isDefault: true,
-  });
+  // Default Question 1: Brand / Manufacturer (only when a meaningful brand is known)
+  const rawBrand = (item.brand || '').trim();
+  const hasBrand = rawBrand && !['generic', 'n/a', 'na', 'unknown', 'none'].includes(rawBrand.toLowerCase());
+  if (hasBrand) {
+    questions.push({
+      id: 'default_brand',
+      question: 'What is the brand or manufacturer of this item?',
+      answer: rawBrand,
+      isDefault: true,
+    });
+  }
 
-  // Default Question 2: Color
-  const colorVal = (item.color && item.color.trim()) ? item.color.trim() : 'Not specified';
-  questions.push({
-    id: 'default_color',
-    question: 'What is the primary color of this item?',
-    answer: colorVal,
-    isDefault: true,
-  });
+  // Default Question 2: Color (only when a specific color was provided)
+  const rawColor = (item.color || '').trim();
+  const hasColor = rawColor && !['other', 'n/a', 'na', 'unknown', 'not specified'].includes(rawColor.toLowerCase());
+  if (hasColor) {
+    questions.push({
+      id: 'default_color',
+      question: 'What is the primary color of this item?',
+      answer: rawColor,
+      isDefault: true,
+    });
+  }
 
   // Additional custom questions added on top by the founder/reporter
   if (Array.isArray(item.verificationQuestions) && item.verificationQuestions.length > 0) {
     item.verificationQuestions.forEach((q, idx) => {
       if (!q || !q.question || !q.question.trim()) return;
       const qText = q.question.toLowerCase().trim();
+      const brandIdx = questions.findIndex((entry) => entry.id === 'default_brand');
+      const colorIdx = questions.findIndex((entry) => entry.id === 'default_color');
+
       // If someone explicitly specified brand or color in custom questions, update default answer
-      if (q.id === 'default_brand' || q.id === 'q_brand' || ((qText.includes('brand') || qText.includes('manufacturer')) && !qText.includes('sticker') && !qText.includes('model') && !qText.includes('tag') && !qText.includes('lid'))) {
+      if (
+        brandIdx !== -1 &&
+        (q.id === 'default_brand' || q.id === 'q_brand' || ((qText.includes('brand') || qText.includes('manufacturer')) && !qText.includes('sticker') && !qText.includes('model') && !qText.includes('tag') && !qText.includes('lid')))
+      ) {
         if (q.answer && q.answer.trim()) {
-          questions[0].answer = q.answer.trim();
+          questions[brandIdx].answer = q.answer.trim();
         }
-      } else if (q.id === 'default_color' || q.id === 'q_color' || (qText.includes('color') && !qText.includes('zipper') && !qText.includes('lining') && !qText.includes('case') && !qText.includes('handle') && !qText.includes('bottle') && !qText.includes('canopy'))) {
+      } else if (
+        colorIdx !== -1 &&
+        (q.id === 'default_color' || q.id === 'q_color' || (qText.includes('color') && !qText.includes('zipper') && !qText.includes('lining') && !qText.includes('case') && !qText.includes('handle') && !qText.includes('bottle') && !qText.includes('canopy')))
+      ) {
         if (q.answer && q.answer.trim()) {
-          questions[1].answer = q.answer.trim();
+          questions[colorIdx].answer = q.answer.trim();
         }
       } else {
         questions.push({

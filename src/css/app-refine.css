@@ -925,3 +925,53 @@
   font-size: var(--text-xs);
   color: var(--clr-text-tertiary);
 }
+
+/* ══════════════════════════════════════════════════════════
+   COMPACT VIEW MODE (Settings -> Compact View)
+   ══════════════════════════════════════════════════════════ */
+[data-compact="true"] .page-container,
+[data-compact="true"] .main-content.with-sidebar .page-container {
+  padding: var(--space-5) var(--space-4);
+}
+
+[data-compact="true"] .page-header,
+[data-compact="true"] .main-content.with-sidebar .page-header {
+  margin-bottom: var(--space-4);
+  padding-bottom: 12px;
+}
+
+[data-compact="true"] .grid,
+[data-compact="true"] .kpi-grid {
+  gap: var(--space-4);
+}
+
+[data-compact="true"] .card,
+[data-compact="true"] .stat-card,
+[data-compact="true"] .pro-card,
+[data-compact="true"] .kpi-card {
+  padding: var(--space-4);
+}
+
+[data-compact="true"] .item-card__media,
+[data-compact="true"] .item-card__image,
+[data-compact="true"] .item-card__image-placeholder {
+  height: 135px;
+}
+
+[data-compact="true"] .item-card__body {
+  padding: var(--space-3);
+}
+
+[data-compact="true"] .item-card__meta,
+[data-compact="true"] .item-card__clean-meta {
+  margin-bottom: var(--space-2);
+}
+
+[data-compact="true"] .feed-row {
+  padding: 9px 12px;
+}
+
+[data-compact="true"] .match-card,
+[data-compact="true"] .match-card--clean {
+  padding: var(--space-4) var(--space-5);
+}

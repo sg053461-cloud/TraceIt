@@ -19,6 +19,7 @@ export default function DashboardPage({
   onViewDetail,
   itemsVersion,
   matchesCount = 0,
+  matchThreshold = 30,
 }) {
   const [feedFilter, setFeedFilter] = useState('all');
   const [quote, setQuote] = useState(null);
@@ -68,8 +69,8 @@ export default function DashboardPage({
   const topMatches = useMemo(() => {
     const lost = allItems.filter((item) => item.type === 'lost' && item.status !== 'resolved');
     const found = allItems.filter((item) => item.type === 'found' && item.status !== 'resolved');
-    return getAllMatches(lost, found, 20).slice(0, 3);
-  }, [allItems]);
+    return getAllMatches(lost, found, matchThreshold).slice(0, 3);
+  }, [allItems, matchThreshold]);
 
   const campusHotspots = useMemo(() => {
     const counts = new Map();

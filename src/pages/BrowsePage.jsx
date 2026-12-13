@@ -7,7 +7,7 @@
  * and pagination.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import ItemCard from '../components/ItemCard.jsx';
 import { CATEGORIES } from '../services/utils.js';
 
@@ -24,6 +24,11 @@ export default function BrowsePage({
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSort, setSelectedSort] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Reset pagination whenever external searchQuery or filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedType, selectedCategory, selectedSort]);
 
   const handleSearchInput = (val) => {
     onSearchChange(val);
