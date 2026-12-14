@@ -10,7 +10,7 @@
   position: relative;
   width: 100%;
   background: var(--clr-bg);
-  padding: 80px 24px;
+  padding: 64px 16px;
   overflow: hidden;
   z-index: 2;
 }

@@ -489,6 +489,13 @@
 }
 
 @media (max-width: 639px) {
+  .landing-footer-wrap {
+    padding: 64px 16px 32px;
+  }
+  .footer-card {
+    padding: 28px 20px;
+    border-radius: 24px;
+  }
   .footer-bubble {
     left: 50%;
     top: -14px;

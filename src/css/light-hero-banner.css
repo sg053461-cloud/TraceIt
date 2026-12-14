@@ -348,12 +348,12 @@
 @media (max-width: 767px) {
   .light-hero-banner {
     padding-top: calc(var(--navbar-height) + 12px);
-    padding-bottom: 8px;
+    padding-bottom: 12px;
   }
 
   .light-hero-banner__inner {
     padding: 0 var(--space-5);
-    min-height: 360px;
+    min-height: 340px;
   }
 
   .light-hero-banner__media {
@@ -371,7 +371,31 @@
   }
 
   .light-hero-banner__content {
-    padding: 36px 0;
+    padding: 28px 0;
+  }
+
+  .light-hero-banner__badge {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+  }
+
+  .light-hero-banner__title {
+    font-size: clamp(2.1rem, 9vw, 2.75rem);
+  }
+
+  .light-hero-banner__cta {
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .light-hero-cta-primary {
+    padding: 8px 8px 8px 18px;
+    font-size: 0.875rem;
+  }
+
+  .light-hero-cta-secondary {
+    padding: 10px 20px;
+    font-size: 0.875rem;
   }
 }
 

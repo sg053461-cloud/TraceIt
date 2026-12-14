@@ -102,8 +102,39 @@
 }
 
 @media (max-width: 768px) {
+  .landing-nav {
+    padding: 0 var(--space-4);
+    gap: var(--space-2);
+  }
   .landing-nav__links {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-nav {
+    padding: 0 12px;
+  }
+  .landing-nav .navbar__brand span {
+    font-size: 1.05rem !important;
+  }
+  #landing-nav-actions {
+    gap: 6px !important;
+  }
+  #landing-nav-actions > div {
+    gap: 6px !important;
+  }
+  .landing-nav__theme-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .landing-nav .btn--ghost {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+  }
+  .landing-nav .btn--primary {
+    padding: 6px 12px;
+    font-size: 0.78rem;
   }
 }
 
